@@ -1,0 +1,231 @@
+{
+  "chapters": [
+    {
+      "id": "ch09",
+      "title": "09. OTC 衍生品监管、保证金与 CCP"
+    }
+  ],
+  "coverage": [
+    "变动保证金（VM）、初始保证金（IM）与抵押品折扣（Haircuts）",
+    "双边清算（ISDA Master + CSA + Early Termination）vs 中央清算（CCP）",
+    "CCP 违约损失瀑布四层顺序（Default Waterfall）与三大代表性 CCP",
+    "后危机时代标准合约 vs 非清算合约监管规则（5 天 vs 10 天 IM、Grid vs SIMM）",
+    "净额结算（Netting）机制、3 交易商 2 产品反例与再质押（Rehypothecation）"
+  ],
+  "questions": [
+    {
+      "id": "ch09-001",
+      "chapter": "ch09",
+      "type": "single",
+      "question": "在场外衍生品交易中，即使双方已经严格执行了每日变动保证金（Variation Margin, VM）划转，为什么监管和清算所仍然强制要求额外缴纳初始保证金（Initial Margin, IM）？",
+      "options": [
+        "因为变动保证金不支付任何现金或利息",
+        "因为一旦一方违约，其在违约时刻的最新 VM 可能尚未及时补足，且守约方在市场上寻找替代交易平仓时会遭受买卖价差（Bid-offer spread）与期间价格波动损失",
+        "因为初始保证金可以替代净额结算协议",
+        "因为监管不允许使用现金作为变动保证金"
+      ],
+      "answer": [1],
+      "hint": "核对 Hull Ch. 17 Slide 3“Initial Margin”给出的两点核心原因！",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slide 3 明确指出：即使已缴纳 VM，若 B 违约，A 仍可能因为两项原因亏损：\n1. B 在违约时点并未补齐最新一期 VM（追缴与平仓存在时间滞后窗口）；\n2. A 在市场中替换违约合约时需承担买卖价差（Bid-offer spreads）。\n因此需要 IM 作为额外违约缓冲。\n\n【再想一步】若 B 缴纳的初始保证金不是现金，而是市价 USD 100M 的国债（Haircut 为 2%），这些国债只能折算为多少合格抵押品？（答案：USD 98M）",
+      "difficulty": "easy",
+      "tags": ["Initial Margin", "Variation Margin"],
+      "source": "notes/09-otc-derivatives-regulation.md §1"
+    },
+    {
+      "id": "ch09-002",
+      "chapter": "ch09",
+      "type": "single",
+      "question": "当中央对手方（CCP）或交易所清算所的某个会员违约、其头寸必须被强制平仓时，用于弥补平仓亏损的资金动用先后顺序（Default Waterfall，Slide 9）是：",
+      "options": [
+        "CCP 自有资本 → 其他会员违约基金 → 违约会员违约基金 → 违约会员初始保证金",
+        "违约会员初始保证金 → 违约会员违约基金出资 → 其他非违约会员违约基金出资 → CCP/清算所自有权益资本",
+        "其他非违约会员初始保证金 → 违约会员初始保证金 → 央行救助",
+        "由所有交易客户均摊，不动用初始保证金"
+      ],
+      "answer": [1],
+      "hint": "原则是“先自损、再共担、最后动用清算所自有资本”，绝对不能动用非违约会员的初始保证金！",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slide 9 违约损失瀑布四层顺序（必背）：\n1. 违约会员的初始保证金（Initial margin of defaulting member）；\n2. 违约会员的违约基金出资（Default fund contributions of defaulting member）；\n3. 其他会员的违约基金出资（Default fund contributions of other members）；\n4. CCP / 交易所清算所的自有权益资本（Equity of CCP/Exchange Clearing House）。\n\n【再想一步】注意非违约会员的“初始保证金”是否在这个瀑布里？（答案：不在！非违约会员的初始保证金受隔离保护，只有他们的违约基金出资才共担风险）",
+      "difficulty": "medium",
+      "tags": ["CCP", "Default Waterfall"],
+      "source": "notes/09-otc-derivatives-regulation.md §2.1"
+    },
+    {
+      "id": "ch09-003",
+      "chapter": "ch09",
+      "type": "single",
+      "question": "关于三大全球主要中央对手方（Large CCPs，Slide 8）及其所属机构的对应关系，下列完全正确的一组是：",
+      "options": [
+        "SwapClear（伦敦 LCH Clearnet）、Clearport（芝加哥 CME Group）、ICE Clear Credit（洲际交易所 ICE）",
+        "SwapClear（纽约 Fed）、Clearport（上交所）、ICE Clear Credit（伦敦金属交易所）",
+        "CIPS（伦敦）、CHIPS（芝加哥）、SWIFT（北京）",
+        "SwapClear（巴塞尔委员会）、SIMM（ISDA）、CSA（SEC）"
+      ],
+      "answer": [0],
+      "hint": "核对 Hull Ch. 17 Slide 8“Large CCPs”列出的三家代表性机构。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slide 8 列举的三大知名 CCP：\n- SwapClear（伦敦 LCH Clearnet 旗下，主导利率互换清算）；\n- Clearport（芝加哥 CME Group 旗下）；\n- ICE Clear Credit（洲际交易所 Intercontinental Exchange 旗下，主导 CDS 清算）。\n\n【再想一步】这些 CCP 通常要求会员缴纳的初始保证金大约覆盖多少天、多大置信度的价格变动？（答案：5 天、99% 置信度，见 Slide 7）",
+      "difficulty": "easy",
+      "tags": ["Large CCPs", "Ch.17"],
+      "source": "notes/09-otc-derivatives-regulation.md §2.1"
+    },
+    {
+      "id": "ch09-004",
+      "chapter": "ch09",
+      "type": "multi",
+      "question": "关于双边清算（Bilateral Clearing，Slide 10–11）及其法律条款特征，下列说法正确的有：",
+      "options": [
+        "双边清算通常受 ISDA 主协议（Master Agreement）管辖，其中包含规范抵押品安排的信用支持附件（CSA）",
+        "违约时的提前终止（Early termination）条款不受常规破产自动冻结规则限制，守约方有权保留对方已缴纳的抵押品直至覆盖所欠金额",
+        "提前终止估值时，守约方提出索赔的金额通常基于中间市场价值（Mid-market values）并按半个买卖价差（Half the bid-offer spread）做调整",
+        "ISDA 主协议不具备净额结算（Netting）功能，净额结算只有 CCP 才具备"
+      ],
+      "answer": [0, 1, 2],
+      "hint": "核对 Hull Ch. 17 Slide 11 第一条：“Netting: Feature of both ISDA master agreements and CCPs.”",
+      "explanation": "【苏格拉底解析】\n- 选项 A、B、C 均准确对应 Slide 10 原文；\n- 选项 D 错误：Slide 11 明确指出净额结算（Netting）是 **ISDA 主协议与 CCP 共同具有的核心特征**，无论在违约清算还是保证金计算中，双方名下全部交易均被视作单一净交易。\n\n【再想一步】为什么提前终止索赔要在中间市场价值基础上调整“半个买卖价差（half the bid-offer spread）”？（答案：因为守约方去市场平仓重建头寸时只能按买价或卖价成交，无法按中间价无成本成交）",
+      "difficulty": "medium",
+      "tags": ["双边清算", "ISDA", "CSA", "Netting"],
+      "source": "notes/09-otc-derivatives-regulation.md §2.2"
+    },
+    {
+      "id": "ch09-005",
+      "chapter": "ch09",
+      "type": "single",
+      "question": "根据 2008 年危机后的 OTC 衍生品监管改革（Slides 12–14），下列关于金融机构间“非标准化未集中清算交易（Uncleared Trades）”保证金规则的说法，正确的是：",
+      "options": [
+        "非标准化交易因为无法经由 CCP 清算，所以既不需要缴纳 VM，也不需要缴纳 IM",
+        "非标准化交易只需双方直接互转变动保证金（VM），不需要任何初始保证金（IM）",
+        "非标准化交易必须同时缴纳 VM 和 IM：其中 VM 在双方之间直接划转，而 IM 必须存放在第三方托管机构（Third party），且 IM 需覆盖压力市场条件下 10 天价格变动（99% 置信度）",
+        "非标准化交易的 IM 只需覆盖 1 天正常市场变动（95% 置信度），且由对手方自由挪用"
+      ],
+      "answer": [2],
+      "hint": "对比 Slide 7（CCP IM：5 天 99%）与 Slides 13–14（Uncleared IM：几天？什么市场条件？存在哪里？）。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slides 13–14 重点规定：\n- 针对金融机构间的非标准化（Uncleared）双边交易，同样强制要求缴纳 IM 与 VM；\n- VM 在双方间直接划转，而 **IM 必须存放在独立第三方（posted with a third party）** 以防止对手方破产时被混同挪用；\n- 并且非清算交易的 IM 覆盖标准比 CCP（5 天 99%）更严厉：**压力市场条件下 10 天价格变动、99% 置信度**。\n\n【再想一步】2008 年危机后所有标准化衍生品（如普通 IRS、Index CDS）除了强制通过 CCP 清算外，在交易平台和信息报告方面还有哪两项强制要求？（答案：必须在电子平台交易，且所有 OTC 交易——含非标准交易——都必须向中央交易数据库 Central Trade Repository 报告）",
+      "difficulty": "medium",
+      "tags": ["后危机监管", "Uncleared Trades", "第三方托管"],
+      "source": "notes/09-otc-derivatives-regulation.md §3.1"
+    },
+    {
+      "id": "ch09-006",
+      "chapter": "ch09",
+      "type": "single",
+      "question": "针对“非清算交易初始保证金（IM）的具体计算方法”（Slide 15），巴塞尔委员会与 ISDA 各自提出了不同的方案，分别是：",
+      "options": [
+        "巴塞尔提出按名义本金百分比计提的 Grid 法（不允许净额抵消 No netting）；ISDA 提出标准初始保证金模型（SIMM），采用类似模型构建法处理 Delta 与 Gamma 风险",
+        "巴塞尔提出 SIMM，ISDA 提出 Grid 法",
+        "两者都强制使用蒙特卡洛 100 万次历史模拟",
+        "两者都规定 IM 固定等于名义本金的 10%"
+      ],
+      "answer": [0],
+      "hint": "核对 Hull Ch. 17 Slide 15“Calculation of Initial Margin for Uncleared Trades”的两个条目。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slide 15：\n- Basel Committee 提出 **Grid 法**（按名义本金百分比乘以系数，**不允许净额抵消**，计算粗糙但资本占用高）；\n- ISDA 提出 **SIMM（Standard Initial Margin Model）**，借鉴模型构建法统一刻画组合的 Delta 与 Gamma 风险（允许风险对冲抵消）。\n\n【再想一步】在强制双边 IM 与 CCP 清算后，全行业对现金及高评级政府债券作为抵押品的需求剧增，这会引发什么宏观副作用？（答案：流动性压力 Liquidity pressures，见 Slide 16）",
+      "difficulty": "medium",
+      "tags": ["Basel Grid", "ISDA SIMM"],
+      "source": "notes/09-otc-derivatives-regulation.md §3.2"
+    },
+    {
+      "id": "ch09-007",
+      "chapter": "ch09",
+      "type": "single",
+      "question": "在“3 个市场参与者（A, B, C）× 2 类产品（标准化可入 CCP vs 非标准化不可入 CCP）”的反例中（Slides 17–18），为什么引入 CCP 之后，整个市场净额结算（Netting）后的平均风险敞口反而可能从 40 上升到 110（或剔除 CCP 本身敞口后升至 70）？",
+      "options": [
+        "因为 CCP 规定所有交易必须先放大两倍名义本金再清算",
+        "因为引入 CCP 后，原本同一对手方名下可以跨“标准产品”与“非标准产品”互相正负抵消的头寸被强行拆开——标准合约不能与非标准合约相互净额抵消",
+        "因为双边清算本身不允许任何净额结算",
+        "因为 CCP 对非标准产品收取双倍初始保证金"
+      ],
+      "answer": [1],
+      "hint": "核对 Slide 17 第二条原话：“But it will no longer be possible to net standard with nonstandard transactions.”",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slides 17–18 揭示了一个深刻反直觉结论：\n- 一方面 CCP 促进了“不同对手方之间同质标准交易”的多边净额抵消；\n- 但另一方面，**标准化交易（入 CCP）与非标准化交易（留在双边）无法跨桶净额抵消**，破坏了原本存在于各交易商双边主协议下的跨产品净额抵消。\n在 Slide 18 例子中，全双边净额平均敞口仅 40，拆分给单个 CCP 后反增至 110（不含对 CCP 敞口亦达 70）。\n\n【再想一步】如果全球市场上不是只有 1 个 CCP，而是设立了 10 个互不连通的区域性 CCP，跨 CCP 的净额结算效率是会进一步上升还是进一步下降？",
+      "difficulty": "hard",
+      "tags": ["CCPs and Netting", "反直觉反例"],
+      "source": "notes/09-otc-derivatives-regulation.md §4.1"
+    },
+    {
+      "id": "ch09-008",
+      "chapter": "ch09",
+      "type": "single",
+      "question": "关于场外衍生品市场中的“再质押（Rehypothecation，Slide 19）”，以下定义与监管态度正确的是：",
+      "options": [
+        "再质押是指把某个交易对手方交给你方的抵押品，转手拿去满足另一个交易对手方向你方提出的抵押品要求；后危机新规下这种行为将受到严格限制",
+        "再质押是指把非现金抵押品换成现金并提高 Haircut；新规全面鼓励扩大再质押",
+        "再质押是指在电子交易平台上同时买入和卖出同一份互换合约",
+        "再质押只发生在一级市场新股发行过程中"
+      ],
+      "answer": [0],
+      "hint": "“Re-hypothecation” 就是重复质押别人质押给你的资产，这会导致同一张国债在危机中同时被好几层机构宣称拥有追索权。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slide 19 原文：“This involves using the collateral posted with you by one counterparty to satisfy the collateral demands of another party. It will be restricted under the new rules.” 限制再质押（尤其是强制非清算 IM 存放在第三方托管禁止挪用）进一步加剧了全市场优质抵押品供给紧张。\n\n【再想一步】再质押被限制与 Slide 16 提到的“流动性压力（Liquidity pressures）”之间有什么因果联系？",
+      "difficulty": "easy",
+      "tags": ["Rehypothecation", "抵押品管理"],
+      "source": "notes/09-otc-derivatives-regulation.md §4.2"
+    },
+    {
+      "id": "ch09-009",
+      "chapter": "ch09",
+      "type": "multi",
+      "question": "后危机时代金融监管推动了场外衍生品市场（OTC）与交易所场内市场（Exchange-traded）的显著趋同（Convergence，Slide 20）。这种趋同主要体现在以下哪些方面？",
+      "options": [
+        "交易执行方式（标准 OTC 合约强制在电子交易平台成交）",
+        "交易清算方式（标准 OTC 合约强制通过 CCP 清算）",
+        "必须缴纳的抵押品/保证金制度（强制 IM + VM 安排）",
+        "所有 OTC 衍生品都被强制废除，市场仅保留股票现货"
+      ],
+      "answer": [0, 1, 2],
+      "hint": "核对 Hull Ch. 17 Slide 20“A Convergence…”列出的三个方面。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slide 20 明确列出三点趋同：\n1. the way trading is done（电子平台交易）；\n2. the way transactions are cleared（CCP 中央清算）；\n3. the collateral (margin) that has to be posted（强制保证金机制）。\n\n【再想一步】非标准化衍生品虽然没进交易所，但为什么它也在成本和资金占用上越来越像场内合约了？（提示：强制双边 IM+VM 且 IM 按 10 天压力标准第三方托管）",
+      "difficulty": "easy",
+      "tags": ["OTC与场内趋同", "Ch.17"],
+      "source": "notes/09-otc-derivatives-regulation.md §4.2"
+    },
+    {
+      "id": "ch09-010",
+      "chapter": "ch09",
+      "type": "single",
+      "question": "对于“中央对手方（CCPs）是否成为了新一代‘大而不能倒（Too-Big-To-Fail, TBTF）’金融机构”这一争议（Slide 21），支持强制中央清算的监管逻辑是什么？",
+      "options": [
+        "因为 CCP 永远不会遇到任何会员违约",
+        "虽然 CCP 确实高度集中了风险，但相比业务庞杂的大银行，CCP 的结构更单纯、透明且更容易被有效监管，因此将风险集中至 CCP 反而能让金融体系更安全",
+        "因为 CCP 从来不要求会员缴纳任何保证金，不存在挤兑",
+        "因为政府明确宣布 CCP 破产时绝对不会影响任何市场参与者"
+      ],
+      "answer": [1],
+      "hint": "核对 Hull Ch. 17 Slide 21 第二条：“However, CCPs are much easier to regulate than banks...”",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slide 21 原文：\n1. 批评视角：可以把 CCP 视作新一代 TBTF 机构；\n2. 监管支持视角：由于 CCP 业务单一（不做复杂表内外放贷与自营投资）、风险暴露高度集中且透明，**比大型综合银行更容易被监管机构监控与审计**，因此把衍生品清算迁移到 CCP 有助于提升金融体系整体安全性。\n\n【再想一步】正因 CCP 是系统性关键枢纽，监管对 CCP 的自身资本金、压力测试和默认损失瀑布机制提出了极高要求。",
+      "difficulty": "easy",
+      "tags": ["CCP", "Too-Big-To-Fail"],
+      "source": "notes/09-otc-derivatives-regulation.md §4.2"
+    },
+    {
+      "id": "ch09-011",
+      "chapter": "ch09",
+      "type": "tf",
+      "question": "判断：根据后危机监管规则，只有通过 CCP 清算的标准化 OTC 衍生品才需要向中央交易数据库（Central Trade Repository）报告，双边非清算（Uncleared）OTC 交易不需要报告。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": [1],
+      "hint": "核对 Hull Ch. 17 Slide 12 第三条：“All OTC trades must be reported to...”",
+      "explanation": "【苏格拉底解析】\n错误！Hull Ch. 17 Slide 12 明确要求：**所有 OTC 交易（All OTC trades）** 都必须向中央交易数据库（Central Trade Repository）报告，目的是让监管机构能够全景追踪全市场（包括未集中清算的双边非标准交易）的系统性风险集中度与对手方互联网络。\n\n【再想一步】中央交易数据库（Trade Repository）在 2008 年雷曼危机前是缺失的，这导致监管者当时根本不知道谁对 AIG 和雷曼有多少衍生品敞口！",
+      "difficulty": "easy",
+      "tags": ["交易报告", "Central Trade Repository"],
+      "source": "notes/09-otc-derivatives-regulation.md §3.1"
+    },
+    {
+      "id": "ch09-012",
+      "chapter": "ch09",
+      "type": "single",
+      "question": "对比“现金保证金”与“非现金证券抵押品（如国债）”在场外衍生品保证金安排中的差异（Slide 4），以下描述准确的是：",
+      "options": [
+        "现金保证金通常会支付利息（不同于期货每日结算），而用证券作抵押时往往要对证券市价扣除一定比例的 Haircut 来确定其抵押价值",
+        "现金保证金要扣除 50% 的 Haircut，而证券抵押品不扣任何 Haircut",
+        "现金保证金绝不支付利息，而证券抵押品按面值的 200% 计价",
+        "场外衍生品绝对不允许使用现金以外的任何抵押品"
+      ],
+      "answer": [0],
+      "hint": "核对 Hull Ch. 17 Slide 4“Haircuts”的三条要点。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 17 Slide 4：\n1. 场外衍生品保证金常为现金，且现金余额通常会支付利息（对比期货市场的每日逐日盯市无负债结算）；\n2. 有时允许使用证券替代现金作为抵押品；\n3. 此时会对证券市价施加“Haircut”（按一定百分比折减），以防范抵押品在处置变现前发生价格下跌。\n\n【再想一步】通常国库券的 Haircut 与长期公司债的 Haircut 相比，哪一个更小、为什么？",
+      "difficulty": "easy",
+      "tags": ["Haircuts", "抵押品"],
+      "source": "notes/09-otc-derivatives-regulation.md §1"
+    }
+  ]
+}

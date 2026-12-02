@@ -1,0 +1,285 @@
+{
+  "chapters": [
+    {
+      "id": "ch03",
+      "title": "03. 市场风险、期权 Greeks 与对冲"
+    }
+  ],
+  "coverage": [
+    "市场风险四大因子与三大评估框架（情景分析 / CAPM / 敏感性 Greeks）",
+    "BSM 定价思想与 Call/Put 五大 Greeks 符号及极值规律",
+    "线性 vs 非线性产品 Delta 对冲与“低卖高买”动态再平衡成本",
+    "Gamma 曲率误差、Dollar Gamma 与 Gamma PnL vs Theta 波动率差公式",
+    "Delta/Gamma/Vega 多维中性管理与静态期权复制"
+  ],
+  "questions": [
+    {
+      "id": "ch03-001",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "在 Lecture 3 展示的宏观利率指标中，常被用来衡量银行间信用与流动性恐慌程度（并在 2008 年全球金融危机期间飙升至 3% 以上）的 TED Spread 是哪两个利率之差？",
+      "options": [
+        "10 年期美国国债收益率 - 2 年期美国国债收益率",
+        "3 个月 LIBOR - 3 个月美国国库券（T-bill）收益率",
+        "联邦基金有效利率 - 贴现窗口利率",
+        "30 年期公司债收益率 - 10 年期互换利率"
+      ],
+      "answer": [1],
+      "hint": "TED 的英文缩写分别代表 Treasury bill 与 Eurodollar（即 LIBOR）！",
+      "explanation": "【苏格拉底解析】\nLecture 3 Slide 6 标题明确指出：TED Spread = 3m LIBOR vs 3m Treasury Bill。前者代表银行间无抵押拆借利率（含银行信用风险），后者代表美国政府短期无风险利率，两者之差直观刻画了银行体系的信用与流动性压力。\n\n【再想一步】如今美元 LIBOR 已退场，衡量银行间信用利差的替代观察方式通常会看什么？",
+      "difficulty": "easy",
+      "tags": ["市场风险", "TED Spread"],
+      "source": "notes/03-market-risk-and-option-greeks.md §1"
+    },
+    {
+      "id": "ch03-002",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "在 Black-Scholes-Merton（BSM）定价模型的无套利推导中，我们构造组合 Π = -1 份衍生品 + (∂f/∂S) 份标的股票。这一步构造的直接数学目的是什么？",
+      "options": [
+        "使组合的二阶导数 Gamma 恒等于零",
+        "消去组合价值变动中对随机维纳过程增量 Δz 的依赖，使其在微小时间 Δt 内变为无风险组合",
+        "让组合对无风险利率 r 的导数 Rho 等于 1",
+        "保证期权在任何时候都处于平值（ATM）状态"
+      ],
+      "answer": [1],
+      "hint": "比较 Δf 中含 Δz 的项与 ΔS 中含 Δz 的项：为什么乘以 ∂f/∂S 后，ΔΠ 中不再含有 Δz？",
+      "explanation": "【苏格拉底解析】\nAppendix Slide 2–3 推导：由伊藤引理，Δf 中的随机项为 (∂f/∂S)σSΔz，而 ΔS 中的随机项为 σSΔz。取头寸 -f + (∂f/∂S)S 后，随机项刚好抵消，从而 ΔΠ 在 Δt 内是确定性的，依据无套利原则其收益率必等于无风险利率 r，进而导出 BSM 偏微分方程。\n\n【再想一步】为什么一旦市场发生非连续的“跳跃”（Jump），这套基于 Δt 连续对冲消去随机项的 BSM 推导就会失效？",
+      "difficulty": "medium",
+      "tags": ["BSM推导", "无套利对冲"],
+      "source": "notes/03-market-risk-and-option-greeks.md §2.1"
+    },
+    {
+      "id": "ch03-003",
+      "chapter": "ch03",
+      "type": "multi",
+      "question": "【不定项辨析】关于欧式无股息看涨期权（Call）与看跌期权（Put）的 BSM Greeks 符号，下列哪些说法是正确的？",
+      "options": [
+        "买入看涨期权（Long Call）的 Delta 为正，买入看跌期权（Long Put）的 Delta 为负",
+        "无论看涨还是看跌期权，只要是买入多头（Long），其 Gamma 均为正；卖出空头（Short）则 Gamma 均为负",
+        "只要是买入多头（Long Call 或 Long Put），其 Vega 均为正",
+        "对于无股息欧式看涨期权与看跌期权，两者的 Rho 均为正"
+      ],
+      "answer": [0, 1, 2],
+      "hint": "回忆 Appendix 末尾的 BSM Greeks 汇总表：Call 和 Put 的 Gamma 与 Vega 公式完全一样吗？它们的 Rho 符号相同吗？",
+      "explanation": "【苏格拉底解析】\n- 选项 A 正确：Call Delta = N(d₁) > 0；Put Delta = -N(-d₁) < 0。\n- 选项 B、C 正确：Call 与 Put 拥有完全相同的正值 Gamma = N'(d₁)/(Sσ√(T-t)) > 0 与正值 Vega = S N'(d₁)√(T-t) > 0；空头头寸符号取反。\n- 选项 D 错误：Call Rho = K(T-t)e^{-r(T-t)}N(d₂) > 0，但 Put Rho = -K(T-t)e^{-r(T-t)}N(-d₂) < 0（利率上升会压低执行价现值，从而抬高 Call 价值、压低 Put 价值）。\n\n【再想一步】为什么同到期日同执行价的欧式 Call 和 Put 具有完全相同的 Gamma 和 Vega？（提示：用买卖权平价公式 C - P = S - Ke^{-rT} 对 S 或 σ 求导！）",
+      "difficulty": "medium",
+      "tags": ["BSM Greeks", "符号辨析"],
+      "source": "notes/03-market-risk-and-option-greeks.md §2.2"
+    },
+    {
+      "id": "ch03-004",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "一名交易员的黄金衍生品组合在黄金价格上升 USD 0.1 时，组合价值减少 USD 100。该组合的 Delta 是多少？为实现短期 Delta 中性（Delta-neutral），应当如何对冲？",
+      "options": [
+        "Delta = -100；买入 100 盎司黄金",
+        "Delta = -1,000；买入 1,000 盎司黄金",
+        "Delta = +1,000；卖出 1,000 盎司黄金",
+        "Delta = -10；买入 10 盎司黄金"
+      ],
+      "answer": [1],
+      "hint": "Delta = ΔP / ΔS。算算 -100 除以 +0.1 等于多少？1 盎司现货黄金自身的 Delta 是 +1。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 8 Slide 3 原例：\nΔ = ∂P/∂S ≈ -100 / (+0.1) = -1,000。\n因为持有 1 盎司黄金现货的 Delta 为 +1，要抵消 -1,000 的组合 Delta，必须买入 1,000 盎司黄金。\n\n【再想一步】如果该组合中全是期权而非远期合约，买入 1,000 盎司黄金后能“对冲后即忘（Hedge and forget）”一直放到期吗？",
+      "difficulty": "easy",
+      "tags": ["Delta对冲", "Ch.8"],
+      "source": "notes/03-market-risk-and-option-greeks.md §3"
+    },
+    {
+      "id": "ch03-005",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "一家银行以 300,000 美元卖出一份 100,000 股股票的欧式看涨期权（BSM 理论价值为 240,000 美元），并通过动态 Delta 对冲管理风险。关于银行在动态再平衡过程中交易行为与成本来源的描述，最准确的是：",
+      "options": [
+        "银行倾向于在股价下跌后加仓买入、股价上涨后减仓卖出，是一种“高卖低买”的套利",
+        "银行倾向于在股价下跌后卖出股票、股价上涨后买入股票，是一种“低卖高买（sell low, buy high）”的过程，累计对冲成本期望上接近 240,000 美元",
+        "只要初始买入 52,200 股股票，直到期权到期都无需再调整仓位",
+        "动态对冲的累计成本恰好等于银行收到的 300,000 美元期权费"
+      ],
+      "answer": [1],
+      "hint": "想一想：银行处于空头期权（Short Call，负 Gamma）状态，股价上涨时多头 Call 的 Delta 变大还是变小？银行为了维持 Delta 中性必须买股票还是卖股票？",
+      "explanation": "【苏格拉底解析】\nHull Ch. 8 Slides 5–10 原文：\n银行卖出看涨期权，随着股价上升，Call Delta 增大（银行空头负 Delta 扩大），不得不追高买入更多股票对冲；随着股价下跌，Call Delta 缩小，不得不低价卖出多余股票——这就是“sell low, buy high”的对冲成本来源。在整个周期内累计产生的对冲成本在期望上等于期权理论价值 USD 240,000，从而帮助银行锁定 USD 60,000 的定价溢价利润。\n\n【再想一步】如果银行不是卖出而是买入这只期权并做 Delta 中性对冲，它的调仓方向会变成什么？（答案：高卖低买！）",
+      "difficulty": "medium",
+      "tags": ["动态对冲", "Sell low buy high", "Ch.8"],
+      "source": "notes/03-market-risk-and-option-greeks.md §3"
+    },
+    {
+      "id": "ch03-006",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "一个保持 Delta 中性（Δ = 0）的期权组合，如果其 Gamma 为负（Negative Gamma）且 Theta 为正（Positive Theta），该组合的盈亏特征最符合下列哪项描述？",
+      "options": [
+        "无论标的资产价格大涨还是大跌，组合都会获得超额正收益；市场横盘不动则持续亏钱",
+        "只要标的资产价格保持平稳或窄幅震荡，组合每日赚取正向时间价值（Theta）；一旦标的出现大幅度上涨或下跌，负 Gamma 会带来加速亏损",
+        "只有当标的资产大涨时才亏损，大跌时一定盈利",
+        "组合价值对标的资产价格变动完全不敏感，无论波动多大都不会产生任何盈亏"
+      ],
+      "answer": [1],
+      "hint": "代入 Ch. 8 Equation 8.2 公式：ΔP ≈ Θ Δt + ½ Γ (ΔS)²，看看当 Γ < 0、Θ > 0 时，ΔS 很大和 ΔS = 0 分别对应什么结果。",
+      "explanation": "【苏格拉底解析】\n由 ΔP ≈ ΘΔt + ½Γ(ΔS)²：\n- 当 ΔS ≈ 0（横盘窄幅震荡），ΘΔt > 0 为正收益；\n- 当 |ΔS| 很大（大涨或大跌），(ΔS)² > 0 乘以负 Γ 形成向下弯曲的倒 U 形凹曲线，造成显著负收益。\n这正是卖出期权做 Delta 对冲的典型风险收益画像。\n\n【再想一步】什么交易策略通常会主动构造“正 Gamma + 负 Theta”的头寸？（提示：做多波动率策略，如买入跨式组合 Straddle）",
+      "difficulty": "medium",
+      "tags": ["Negative Gamma", "Theta", "泰勒展开"],
+      "source": "notes/03-market-risk-and-option-greeks.md §4.1"
+    },
+    {
+      "id": "ch03-007",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "某 Delta 中性组合当前仅考虑标的价格变动带来的 Gamma 损益（暂不计 Theta），已知该组合的 Dollar Gamma（$Γ = ΓS²/100）为 +4,000，若今日标的资产价格上涨 2%（R = 0.02），其 Gamma PnL 约为多少？",
+      "options": [
+        "+80",
+        "+800",
+        "+160",
+        "+80,000"
+      ],
+      "answer": [0],
+      "hint": "小心单位！Appendix Slide 推导的公式是 Gamma p/l = 50 × $Γ × R²，这里的 R 是小数形式（如 2% 即 0.02）还是百分点？用 ½ Γ (dS)² = ½ (100 $Γ / S²) (R S)² 验算一下！",
+      "explanation": "【苏格拉底解析】\nAppendix Slide 公式推导：\n因为 $Γ = ΓS²/100，所以 Γ = 100($Γ)/S²。\n代入 Gamma PnL = ½ Γ (dS)² = ½ × [100($Γ)/S²] × (R·S)² = 50 × $Γ × R²。\n这里 R = dS/S = 0.02（小数），R² = 0.0004。\nGamma PnL = 50 × 4,000 × 0.0004 = 200,000 × 0.0004 = +80。\n\n【陷阱拆解】若误把 R 当成“2”去平方，会错算出 50 × 4,000 × 4 = 800,000；记住 R = dS/S 是比例（小数），比如涨 1%（R = 0.01）时，50 × $Γ × 0.0001 = 0.005 × $Γ。\n\n【再想一步】如果同一天隐含波动率对应的时间损耗成本是 50 × $Γ × σ²Δt = 50，那么当天总净盈亏是多少？",
+      "difficulty": "hard",
+      "tags": ["Dollar Gamma", "Gamma PnL", "Appendix"],
+      "source": "notes/03-market-risk-and-option-greeks.md §4.2"
+    },
+    {
+      "id": "ch03-008",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "假设无风险利率 r = 0，利用 BSM 方程把 Theta 替换为 -½σ²S²Γ 后，单步 Delta 对冲期权的损益可写成 PnL = ½ΓS²(R² - σ²Δt)。这一公式揭示了期权 Delta 对冲的本质是在交易什么？",
+      "options": [
+        "交易无风险利率与股息率之差",
+        "交易市场标的资产“已实现方差（Realized Volatility²）”与期权定价中“隐含方差（Implied Volatility²）”之差",
+        "交易不同到期日之间的远期汇率点差",
+        "交易买方与卖方之间的信用评级差异"
+      ],
+      "answer": [1],
+      "hint": "仔细看括号里的两项：R² 是实际发生的价格变动平方（对应已实现方差 R²/Δt），而 σ²Δt 里的 σ 是期权里的哪个波动率？",
+      "explanation": "【苏格拉底解析】\nAppendix Slide 核心洞察：在 Δt 时间步内，若持有多头正 Gamma（Γ > 0），只要标的实际收益平方 R² 大于隐含方差 σ²Δt，对冲损益就为正；反之若市场平静（R² < σ²Δt），则净亏 Theta 成本。这表明期权 Delta 对冲本质上是在做**已实现波动率 vs 隐含波动率**的差价交易。\n\n【再想一步】为什么空头期权策略师被称为“做空波动率（Short Volatility）”？",
+      "difficulty": "medium",
+      "tags": ["Theta", "已实现波动率 vs 隐含波动率"],
+      "source": "notes/03-market-risk-and-option-greeks.md §4.2"
+    },
+    {
+      "id": "ch03-009",
+      "chapter": "ch03",
+      "type": "multi",
+      "question": "关于期权的 Gamma、Vega 与 Theta 随剩余期限及行权价变化的规律，下列说法正确的有：",
+      "options": [
+        "Gamma 和 Vega 通常在标的资产价格接近行权价（平值 ATM）时达到最大值",
+        "对于 ATM 期权，越临近到期日，其 Theta 的绝对值越大（时间价值衰减加速）",
+        "对于同一标的、同为平值的期权，剩余期限越长（如 9 个月 vs 3 个月），Vega 越大",
+        "深度实值（Deep ITM）的看涨期权，其价格走势越来越像直接持有标的股票（Delta 趋近于 1，时间价值趋近于 0）"
+      ],
+      "answer": [0, 1, 2, 3],
+      "hint": "结合 Appendix 中 Delta、ATM Theta、Time to Expiration & Vega 三幅图逐项核对！",
+      "explanation": "【苏格拉底解析】\n四项全对！\n- 选项 A：平值附近未来是否行权不确定性最大，曲率 Gamma 与波动率敏感度 Vega 均最大；\n- 选项 B：见 Appendix “ATM Option Theta”图，剩余 2 天期权在平值处 Theta 负尖峰远深于 5 天和 10 天；\n- 选项 C：见 Appendix “Time to Expiration & Vega”图（Vega 含 √(T-t) 因子），9 个月期权曲线整体位于 6 个月和 3 个月上方；\n- 选项 D：见 Appendix “Value of a call option”图，深度实值处期权曲线与内在价值斜率为 1 的虚线渐近重合。\n\n【再想一步】平值期权临近到期时，为什么 Gamma 会飙升而 Vega 却反而下降？",
+      "difficulty": "medium",
+      "tags": ["Greeks性质", "ATM期权"],
+      "source": "notes/03-market-risk-and-option-greeks.md §2.2"
+    },
+    {
+      "id": "ch03-010",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "一位交易员管理着一个期权组合，当前想同时将组合的 Delta、Gamma 和 Vega 全部调整为零。最合理、标准的操作逻辑顺序是：",
+      "options": [
+        "先买卖标的股票将 Gamma 和 Vega 调零，再用一种交易期权将 Delta 调零",
+        "只使用一种交易期权，通过调节持仓数量即可同时将 Delta、Gamma 和 Vega 全部调零",
+        "先利用至少两种不同的交易期权（或非线性衍生品）联立方程把 Gamma 和 Vega 同时调零，最后通过买卖标的资产（其 Gamma=0, Vega=0）将总 Delta 调零",
+        "无需交易任何期权，只要连续高频交易标的期货即可同时消去 Gamma 和 Vega"
+      ],
+      "answer": [2],
+      "hint": "标的资产自己的 Gamma 和 Vega 分别是多少？用标的资产能改变组合的 Gamma 或 Vega 吗？",
+      "explanation": "【苏格拉底解析】\nHull Ch. 8 Slide 20 原则：\n- 标的资产（股票、现货、期货）是线性工具，其 Γ = 0、ν = 0，因此只能用来调整 Δ，无法改变 Γ 和 ν。\n- 要同时归零两个独立的非线性敏感度（Γ 和 ν），至少需要两个自由度——即引入**两种不同的交易期权**联立求解使 Γ=0、ν=0，最后再用**标的资产**独立把组合的总体 Δ 补齐至 0（且不会破坏已经调好的 Γ 和 ν）。\n\n【再想一步】这正是 Assignment 1 Question 3 的核心解题套路！",
+      "difficulty": "medium",
+      "tags": ["Gamma中性", "Vega中性", "对冲顺序"],
+      "source": "notes/03-market-risk-and-option-greeks.md §5.1"
+    },
+    {
+      "id": "ch03-011",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "关于“静态期权复制（Static Options Replication）”与“动态期权复制（Dynamic Options Replication）”的区别，下列说法正确的是：",
+      "options": [
+        "静态期权复制是指买入标的资产后永久持有不动，不需要用到任何期权",
+        "静态期权复制通过构建一组普通香草期权（Vanilla options）组合去匹配奇异期权在某一边界上的价值，从而自动匹配边界内部所有点的价值，避免频繁连续调仓",
+        "动态期权复制完全不需要调仓，交易成本永远低于静态复制",
+        "静态期权复制只能用于线性远期合约，不能用于奇异期权"
+      ],
+      "answer": [1],
+      "hint": "回忆 Hull Ch. 8 Slide 22：静态复制用什么工具复制什么产品？依据什么边界原理？",
+      "explanation": "【苏格拉底解析】\nHull Ch. 8 Slide 22 明确解释：Static Options Replication 使用一篮子普通香草期权近似复制奇异期权（Exotic option），其底层数学原理是 PDE 的边界唯一性——如果在边界上匹配了价值，那么在边界内部所有点也同样匹配；相比需要连续交易调仓的动态复制（Dynamic replication），静态复制大幅降低了交易摩擦。\n\n【再想一步】当标的价格触及或穿越事先设定的复制边界时，静态复制组合还需要维持不变吗？（提示：需要平仓或重新构造）",
+      "difficulty": "medium",
+      "tags": ["静态期权复制", "奇异期权", "Ch.8"],
+      "source": "notes/03-market-risk-and-option-greeks.md §5.2"
+    },
+    {
+      "id": "ch03-012",
+      "chapter": "ch03",
+      "type": "tf",
+      "question": "判断：在交易室实务中，随着期权组合规模越来越大，实现动态 Delta 对冲的单位交易成本通常会变得更高（规模不经济）。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": [1],
+      "hint": "核对 Hull Ch. 8 Slide 21“Hedging in Practice”的第三条结论：“As portfolio becomes larger hedging becomes...”",
+      "explanation": "【苏格拉底解析】\n错误！Hull Ch. 8 Slide 21 原文：“As portfolio becomes larger hedging becomes **less expensive**.” 因为大型组合内部各头寸的 Delta/Gamma 存在大量天然正负抵消（内部净额效应），只需对净残余敞口对冲，显著摊薄了对冲交易成本。\n\n【再想一步】交易员在实务中通常多久确保一次组合 Delta 中性？（答案：至少每天一次）",
+      "difficulty": "easy",
+      "tags": ["对冲实务", "规模经济"],
+      "source": "notes/03-market-risk-and-option-greeks.md §5.2"
+    },
+    {
+      "id": "ch03-013",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "如果某只股票的看跌期权（Put）是深度虚值（Deep Out-of-the-Money）还是深度实值（Deep In-the-Money）时，其 Delta 更接近于 -1？",
+      "options": [
+        "深度虚值（股票价格远高于执行价）",
+        "平值（股票价格等于执行价）",
+        "深度实值（股票价格远低于执行价）",
+        "任何时候看跌期权 Delta 都恒等于 -0.5"
+      ],
+      "answer": [2],
+      "hint": "当股价 S 远低于执行价 K 时，d₁ 趋向于 -∞，那么 N(d₁) 趋向于多少？代入 Put Delta = N(d₁) - 1 计算。",
+      "explanation": "【苏格拉底解析】\nPut Delta = N(d₁) - 1。\n- 当 Put 深度实值（S ≪ K）时，d₁ → -∞，N(d₁) → 0，因此 Put Delta → -1（几乎必然行权以固定价格卖出股票，等同于做空 1 股股票）。\n- 当 Put 深度虚值（S ≫ K）时，d₁ → +∞，N(d₁) → 1，Put Delta → 0。\n\n【再想一步】此时（S ≪ K 深度实值看跌期权），它的 Gamma 大概是多少？",
+      "difficulty": "easy",
+      "tags": ["Put Delta", "实值/虚值"],
+      "source": "notes/03-market-risk-and-option-greeks.md §2.2"
+    },
+    {
+      "id": "ch03-014",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "以下哪项工具属于“非线性衍生品”，不能使用“对冲后即忘（Hedge and Forget）”策略？",
+      "options": [
+        "黄金远期合约（Gold Forward）",
+        "股指期货合约（Equity Index Futures）",
+        "普通利率互换（Plain Vanilla Interest Rate Swap）",
+        "欧式看涨期权（European Call Option）"
+      ],
+      "answer": [3],
+      "hint": "对比 Hull Ch. 8 Slide 4：哪种产品的价值与标的价格之间不是直线关系，导致 Delta 随价格不断变化？",
+      "explanation": "【苏格拉底解析】\n远期、期货、标准互换的公允价值与标的价格呈线性关系（Δ 恒定），可以采用“对冲后即忘”策略；而期权由于在行权价附近存在折弯与曲率（Γ ≠ 0），属于非线性产品，必须通过持续再平衡维持 Delta 中性。\n\n【再想一步】如果一个组合本身由两份方向相反、条款完全相同的期权合成了一笔远期合约（如 Long Call + Short Put 同 K 同 T），这个合成组合的 Gamma 是多少？（答案：0，变成了线性组合！）",
+      "difficulty": "easy",
+      "tags": ["线性 vs 非线性", "Ch.8"],
+      "source": "notes/03-market-risk-and-option-greeks.md §3"
+    },
+    {
+      "id": "ch03-015",
+      "chapter": "ch03",
+      "type": "single",
+      "question": "在评估市场风险的三大传统方法（Lecture 3）中，哪一种方法专门通过设定多种极端或假设的宏观与市场因子路径并对组合逐一重新全额估值（Revaluate portfolio）来测试韧性？",
+      "options": [
+        "情景分析（Scenario Analysis）",
+        "资本资产定价模型（CAPM）",
+        "一阶敏感性分析（Delta Approximation）",
+        "均方差均值化（EWMA）"
+      ],
+      "answer": [0],
+      "hint": "回想 Lecture 3 最后一页“Estimate Market Risk”的三项对比定义。",
+      "explanation": "【苏格拉底解析】\nLecture 3 最后一页给出三种评估市场风险的方法：\n- Scenario Analysis：构造不同风险因子的路径并对组合重新全额估值（revaluate portfolio）；\n- Portfolio Theory (CAPM)：市场组合、beta 与 alpha；\n- Sensitivity Analysis：基于组合对市场因子的敏感度（Greeks）估算。\n\n【再想一步】与纯 Greeks 一阶近似相比，情景分析在面对标的大幅跳空时有什么优势？",
+      "difficulty": "easy",
+      "tags": ["情景分析", "市场风险评估"],
+      "source": "notes/03-market-risk-and-option-greeks.md §1"
+    }
+  ]
+}

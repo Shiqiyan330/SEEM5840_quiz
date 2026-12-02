@@ -1,0 +1,304 @@
+{
+  "chapters": [
+    {
+      "id": "ch07",
+      "title": "07. VaR、ES、一致性度量与回测"
+    }
+  ],
+  "coverage": [
+    "VaR 定义、核心优势与常用参数（X 与 T）",
+    "正态假设下单因子与双因子相关组合 VaR 计算及常见开方陷阱",
+    "VaR 尾部盲区与 Expected Shortfall (ES) 离散/正态公式",
+    "一致性风险度量（Coherent Risk Measures）四大公理与 VaR 次可加性反例",
+    "谱风险度量权重定理、时间平方根法则、自相关影响与组合 VaR 拆解",
+    "VaR 回测（Backtesting）Exceptions 判定与危机期失效案例"
+  ],
+  "questions": [
+    {
+      "id": "ch07-001",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "一家以美元为本位币的公司持有 EUR 100 million 外汇头寸（当前 EUR/USD = 1.2131，即敞口为 USD 121.31 million）。假设日汇率收益服从均值为 0、日波动率为 0.48% 的正态分布，该公司 1 天期 95% 置信水平（N⁻¹(0.95) ≈ 1.65）的 VaR 是多少？",
+      "options": [
+        "0.48 million USD",
+        "0.96 million USD",
+        "1.21 million USD",
+        "1.36 million USD"
+      ],
+      "answer": [1],
+      "hint": "套用 VaR = Exposure × σ × N⁻¹(95%) = 121.31 × 0.48% × 1.65。",
+      "explanation": "【苏格拉底解析】\nLecture 5 Example 1（Slides 7–9）：\n1. 美元敞口 = 100M × 1.2131 = 121.31M USD。\n2. 1 天 95% VaR = 1.65 × 0.48% × 121.31 = 0.9608 ≈ 0.96 million USD。\n\n【再想一步】如果题目把置信水平从 95% 提高到 99%（分位数系数 2.33），这个 VaR 会升高到多少？（答案：2.33 × 0.48% × 121.31 ≈ 1.36M USD）",
+      "difficulty": "easy",
+      "tags": ["VaR计算", "Example 1"],
+      "source": "notes/07-var-es-and-coherent-measures.md §1.2"
+    },
+    {
+      "id": "ch07-002",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "接上题思路（Lecture 5 Example 2），若该公司改为持有 EUR 100 million 的 10 年期德国政府债券（敞口 USD 121.31 million），从而同时承担 FX 风险（1 日 95% 独立 VaR = 0.96M）与债券价格风险（日波动率 0.6%，1 日 95% 独立 VaR = 1.20M）。已知 FX 与债券收益率相关系数 ρ = -0.27 且联合正态，正确的组合 1 日 95% VaR 应为：",
+      "options": [
+        "2.16 million USD（直接相加 0.96 + 1.20）",
+        "1.74 million USD（0.96² + 1.20² - 2×0.27×0.96×1.20，忘记开根号）",
+        "1.32 million USD（√(0.96² + 1.20² - 2×0.27×0.96×1.20)）",
+        "0.24 million USD（直接相减 1.20 - 0.96）"
+      ],
+      "answer": [2],
+      "hint": "双正态因子合成标准差公式 √(V₁² + V₂² + 2ρV₁V₂) 一定要最后开根号！小心讲义 Slide 11 的印刷勘误！",
+      "explanation": "【苏格拉底解析】\n这是 Lecture 5 Slide 11 最关键的勘误考点：\n- 组合方差项 = 0.96² + 1.20² + 2(-0.27)(0.96)(1.20) = 0.9216 + 1.44 - 0.62208 = 1.73952（Slide 11 打印为 1.74 且把 1.20 误印成 1.27，实为未开平方前的方差数！）。\n- 开平方后真正的组合 VaR = √1.73952 = 1.3189 ≈ 1.32 million USD。\n\n【再想一步】为什么 1.32M < 0.96M + 1.20M = 2.16M？（答案：两风险因子未完全正相关且 ρ = -0.27 为负相关，产生了显著的分散化收益！）",
+      "difficulty": "medium",
+      "tags": ["多因子VaR", "分散化收益", "Slide勘误"],
+      "source": "notes/07-var-es-and-coherent-measures.md §1.2"
+    },
+    {
+      "id": "ch07-003",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "某证券组合未来损失（百万美元）的离散概率分布为：1 (40%)、2 (35%)、5 (8%)、10 (12%)、12 (2%)、20 (2.5%)、25 (0.5%)。请问该组合在 95% 置信水平下的预期亏损（Expected Shortfall, ES₀.₉₅）是多少？",
+      "options": [
+        "12.0 million",
+        "17.3 million",
+        "19.0 million",
+        "25.0 million"
+      ],
+      "answer": [1],
+      "hint": "从最坏的损失（25 开始）往回凑满 5%（1 - 95%）的尾部概率，恰好包含哪些情景？再对这些尾部情景求条件期望！",
+      "explanation": "【苏格拉底解析】\nLecture 5 Slide 15 原题：\n尾部最坏 5% 恰好由三个极端情景组成：25 (0.5%) + 20 (2.5%) + 12 (2.0%) = 5.0%。\nES₀.₉₅ = (12 × 0.02 + 20 × 0.025 + 25 × 0.005) / 0.05 = (0.24 + 0.50 + 0.125) / 0.05 = 0.865 / 0.05 = 17.3 million。\n\n【再想一步】在这个分布下，95% VaR 是多少？（答案：第 95% 分位恰好落在 10 与 12 的边界处，通常取 10 或 12，而 VaR 根本看不出 12 之后还有 20 和 25！）",
+      "difficulty": "easy",
+      "tags": ["Expected Shortfall", "离散分布计算"],
+      "source": "notes/07-var-es-and-coherent-measures.md §2"
+    },
+    {
+      "id": "ch07-004",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "为什么 Lecture 5（Slide 12）指出“仅看 VaR 存在严重问题”，即使两个组合在相同置信水平 X% 下算出的 VaR 完全相等？",
+      "options": [
+        "因为 VaR 只告诉你“刚好在 (100-X)% 门槛上的损失值 V”，完全无视一旦超过 V 之后尾部损失分布的形状与极端严重程度",
+        "因为 VaR 永远无法对股票组合进行计算",
+        "因为 VaR 永远满足次可加性，导致高估分散化收益",
+        "因为 VaR 计算出的结果必然是负数"
+      ],
+      "answer": [0],
+      "hint": "对比 Slide 12 上下两幅分布图：两幅图中阴影面积都是 (100-X)%、临界点都是 -V，但下方图的尾部左边多出了什么？",
+      "explanation": "【苏格拉底解析】\nLecture 5 Slide 12 直观对比了两种具有完全相同 VaR 的损失分布：只要 (100 - X)% 的尾部概率面积相同、门槛均为 V，VaR 就给出完全相同的数字，即使第二个组合在超过 V 之后存在巨大的尾部灾难性凸起——这正是需要用 Expected Shortfall（ES = E[L | L ≥ VaR]）来度量整个尾部平均损失的原因。\n\n【再想一步】在期权卖方策略（如深度虚值看跌期权）中，为什么用 95% VaR 往往显得“非常安全”但其实暗藏爆仓风险？",
+      "difficulty": "easy",
+      "tags": ["VaR缺陷", "尾部风险"],
+      "source": "notes/07-var-es-and-coherent-measures.md §2"
+    },
+    {
+      "id": "ch07-005",
+      "chapter": "ch07",
+      "type": "multi",
+      "question": "根据一致性风险度量（Coherent Risk Measure）的四大公理，以下关于公理含义及 VaR / ES 满足情况的描述正确的有：",
+      "options": [
+        "单调性（Monotonicity）：若组合 A 在每一种世界状态下表现都比组合 B 差，则 A 的风险度量应更大",
+        "平移不变性（Translation Invariance）：向组合中加入现金 K，其风险度量应减少 K",
+        "正齐次性（Homogeneity）：将组合头寸按同比例放大 λ 倍，其风险度量应乘以 λ",
+        "VaR 满足全部四条公理，而 ES 违反了第 4 条次可加性（Subadditivity）"
+      ],
+      "answer": [0, 1, 2],
+      "hint": "核对 Lecture 5 Slide 16：VaR 满足哪几条？哪一条被 VaR 违反了？ES 又如何？",
+      "explanation": "【苏格拉底解析】\n- 选项 A、B、C 准确复述了一致性风险度量的前三条公理（Slide 16）。\n- 选项 D 完全说反了：恰恰是 **VaR 满足前 3 条但违反了第 4 条次可加性（Subadditivity）**，因此 VaR 不是一致性风险度量；而 **ES 满足全部 4 条公理，是一致性风险度量**。\n\n【再想一步】一个风险度量如果违反次可加性，会在银行内部风险限额管理上诱发什么荒谬的套利行为？（提示：把一个大组合拆分成两个小账户后总 VaR 反而变小了！）",
+      "difficulty": "easy",
+      "tags": ["一致性风险度量", "四大公理"],
+      "source": "notes/07-var-es-and-coherent-measures.md §3"
+    },
+    {
+      "id": "ch07-006",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "两个独立项目各自有 2% 的概率亏损 1,000 万、98% 的概率亏损 100 万（Slide 17–18）。在 97.5% 置信水平下，单个项目的 VaR 与将两个项目合并后的组合 VaR 分别是多少？",
+      "options": [
+        "单个 100 万；合并 200 万",
+        "单个 100 万；合并 1,100 万（11M > 1M + 1M，违反次可加性）",
+        "单个 1,000 万；合并 2,000 万",
+        "单个 820 万；合并 1,114 万"
+      ],
+      "answer": [1],
+      "hint": "单个项目亏损超过 100 万的概率只有 2% < 2.5%，所以 97.5% VaR 落在 100 万。那合并后亏损 2,000 万（0.04%）和 1,100 万（3.92%）的概率加起来呢？",
+      "explanation": "【苏格拉底解析】\nLecture 5 Slide 17 原题：\n- 单个项目：2% 概率亏 10M，98% 概率亏 1M。在 97.5%（即 2.5% 尾部）处，VaR = 1M。\n- 合并两独立项目：亏 20M 概率 = 0.02² = 0.04%；亏 11M 概率 = 2×0.02×0.98 = 3.92%；亏 2M 概率 = 96.04%。由于 0.04% < 2.5% 且 0.04% + 3.92% = 3.96% > 2.5%，97.5% VaR 跳升至 **11M**！\n- 11M > 1M + 1M = 2M，直接证明 VaR 违反次可加性。\n（注：选项 D 的 8.2M 与 11.14M 是两者的 97.5% ES！）\n\n【再想一步】用这个例子的 ES 数据验证一下：11.14M < 8.2M + 8.2M = 16.4M，ES 确实体现了分散化效应！",
+      "difficulty": "medium",
+      "tags": ["次可加性反例", "VaR vs ES"],
+      "source": "notes/07-var-es-and-coherent-measures.md §3.1"
+    },
+    {
+      "id": "ch07-007",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "接续上题，在 Lecture 5 Slide 19–21 的“两笔 1,000 万一年期贷款”反例中（单笔违约率 1.25%，两者不会同时违约；不违约赚 0.2M，违约损失在 0–10M 均匀分布），在 99% 置信水平下，单笔贷款与合并组合的 ES（Expected Shortfall）分别为：",
+      "options": [
+        "单笔 2.0M；合并 5.8M",
+        "单笔 6.0M；合并 7.8M（7.8M < 6.0M + 6.0M，满足次可加性）",
+        "单笔 10.0M；合并 19.6M",
+        "单笔 5.0M；合并 10.0M"
+      ],
+      "answer": [1],
+      "hint": "先确定单笔 99% VaR = 2M、组合 99% VaR = 5.8M；均匀分布超过门槛后的条件期望就是区间 (下限 + 上限) / 2！",
+      "explanation": "【苏格拉底解析】\nLecture 5 Slides 20–21：\n- 单笔贷款：99% VaR = 2M，超过 2M 的损失均匀分布在 [2M, 10M]，因此 ES = (2 + 10)/2 = 6.0M。\n- 合并组合：99% VaR = 5.8M（一笔违约时另一笔稳赚 0.2M），超过 5.8M 的损失均匀分布在 [5.8M, 9.8M]，因此 ES = (5.8 + 9.8)/2 = 7.8M。\n- 注意：这里 VaR 从 2M+2M=4M 恶化到 5.8M（违反次可加性），而 ES 从 6M+6M=12M 降至 7.8M（满足次可加性）。\n\n【再想一步】为何均匀分布下超出 VaR 门槛的条件期望直接等于区间中点？",
+      "difficulty": "hard",
+      "tags": ["连续分布反例", "ES计算"],
+      "source": "notes/07-var-es-and-coherent-measures.md §3.1"
+    },
+    {
+      "id": "ch07-008",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "从“谱风险度量（Spectral Risk Measure，分位数加权）”的角度来看（Slide 22），一个风险度量满足一致性（即满足次可加性）的充要条件是什么？",
+      "options": [
+        "只给第 X 分位数赋予 100% 权重，其余分位数权重全为 0",
+        "赋予第 q 分位数的权重函数是 q 的非递减函数（nondecreasing function of q，即越极端的损失分位数权重不能越小）",
+        "赋予越低损失分位数的权重必须严格大于越高损失分位数的权重",
+        "必须同时使用过去 250 天和 500 天两个时间窗口"
+      ],
+      "answer": [1],
+      "hint": "比较 VaR（只盯 X% 这一点给 100% 权重、超过 X% 反而不给权重！）与 ES（超过 X% 全给均等正权重、以下全为 0）的权重曲线谁单调非减？",
+      "explanation": "【苏格拉底解析】\nLecture 5 Slide 22 原文：\n1. VaR 对第 X 分位赋 100% 权重，其它（包括更惨的 X+1 分位！）全赋 0——权重函数在 X 之后掉回 0，违反单调非减；\n2. ES 对所有大于第 X 分位数的部分赋均等正权重、以下赋 0——是 q 的阶梯非递减函数；\n3. 一般定理：只要赋予第 q 分位数的权重是 q 的非递减函数，该风险度量就是一致性的（满足次可加性）。\n\n【再想一步】如果一个风险经理认为“越极端的尾部损失应该给比 ES 更高的权重（例如指数递增权重）”，这个新度量还是一致性风险度量吗？（答案：是的，只要权函数非递减！）",
+      "difficulty": "medium",
+      "tags": ["Spectral Risk Measure", "次可加性定理"],
+      "source": "notes/07-var-es-and-coherent-measures.md §3.2"
+    },
+    {
+      "id": "ch07-009",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "在组合风险分解中，某投资组合共含 A、B 两个资产：资产 A 投资额 2,000 万，其边际 VaR（Marginal VaR）为 0.15；资产 B 投资额 3,000 万，其边际 VaR 为 0.20。请问资产 A 对组合总 VaR 的“成分 VaR（Component VaR）”是多少？",
+      "options": [
+        "0.15 万",
+        "300 万",
+        "600 万",
+        "900 万"
+      ],
+      "answer": [1],
+      "hint": "核对 Lecture 5 Slide 24“VaR Measures for a Portfolio”中 Component VaR 与 Marginal VaR 的乘积关系！",
+      "explanation": "【苏格拉底解析】\nLecture 5 Slide 24 明确定义：\n- Marginal VaR：总 VaR 对第 i 项成分投资额的变化率（∂VaR/∂xᵢ）；\n- Incremental VaR：包含与剔除第 i 项成分时总 VaR 的差额；\n- **Component VaR = Marginal VaR × 投资金额** = 0.15 × 2,000 万 = 300 万。\n（资产 B 的 Component VaR = 0.20 × 3,000 = 600 万，两者相加即组合总 VaR 900 万！）\n\n【再想一步】为什么管理层做风险预算与绩效归因时最常用 Component VaR，而不是把各资产的 Incremental VaR 直接加总？（提示：各成分 Component VaR 之和严格等于总 VaR，而 Incremental VaR 之和通常不等于总 VaR）",
+      "difficulty": "medium",
+      "tags": ["Component VaR", "Marginal VaR", "Incremental VaR"],
+      "source": "notes/07-var-es-and-coherent-measures.md §4.1"
+    },
+    {
+      "id": "ch07-010",
+      "chapter": "ch07",
+      "type": "multi",
+      "question": "关于时间平方根法则 VaR(T) = VaR(1) × √T 的理论前提与现实局限（Slides 23, 25–26），下列说法正确的有：",
+      "options": [
+        "其成立依赖三大统计假设：连续每日损失相互独立、服从正态分布、期望均值为零",
+        "在市场危机或动荡期，连续每日损益往往出现正自相关（r > 0，即今天亏损提高明天继续亏损的概率）",
+        "当存在正自相关（r > 0）时，T 日真实 VaR 与 1 日 VaR 的比值会显著大于 √T（例如 T=10、r=0.20 时比值为 3.79，高于 √10 ≈ 3.16）",
+        "当存在正自相关时，直接套用 √T 会高估多日真实风险"
+      ],
+      "answer": [0, 1, 2],
+      "hint": "核对 Slide 25“03. Positive Autocorrelation Amplifies Risk”与 Slide 26 表格！正自相关是放大还是缩小真实多日风险？",
+      "explanation": "【苏格拉底解析】\n- 选项 A、B、C 均准确对应 Slides 23, 25, 26 内容。\n- 选项 D 错误：正自相关（r > 0）会使跨期协方差项为正，从而**放大**长期累计风险，因此天真使用 √T 反而会**低估**（而非高估）真实多日 VaR！\n\n【再想一步】反过来，如果某市场存在强烈的“均值回复（负自相关 r < 0）”，多日真实风险与 √T 相比会怎样？（答案：低于 √T）",
+      "difficulty": "medium",
+      "tags": ["平方根法则", "自相关", "VaR缩放"],
+      "source": "notes/07-var-es-and-coherent-measures.md §4.2"
+    },
+    {
+      "id": "ch07-011",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "一家银行报告 1 日期 99% 置信水平的 VaR 模型，在过去一年的回测（Backtesting）检验中，发现实际单日亏损大于事前预测 VaR 的天数（Exceptions）占比高达 5%。按照 Lecture 5 Slide 27，这说明什么？",
+      "options": [
+        "模型非常有效且保守",
+        "模型很可能低估了真实的 VaR（underestimate the actual VaR）",
+        "说明市场绝对没有任何风险",
+        "应当将置信水平改为 50%"
+      ],
+      "answer": [1],
+      "hint": "对于 99% VaR，理论期望突破比例应该在多少左右？实际发生 5% 的突破意味着模型设定的门槛太低还是太高？",
+      "explanation": "【苏格拉底解析】\nLecture 5 Slide 27 原文：\n1. 统计过去实际损失超过计算 VaR（如 99% VaR）的天数；\n2. 若突破天数（exceptions）小于 1%，说明度量有效；\n3. 若突破占比高达 5%，则很可能是模型低估了真实的 VaR。\n\n【再想一步】在 Slide 29 展示的 BNP Paribas 真实回测图表中，2020 年一季度单季突破次数从往常的 0–2 次骤增至几次？（答案：9 次）",
+      "difficulty": "easy",
+      "tags": ["Backtesting", "Exceptions"],
+      "source": "notes/07-var-es-and-coherent-measures.md §5"
+    },
+    {
+      "id": "ch07-012",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "根据正态分布下 Expected Shortfall 公式（Slide 14）：ES = μ + σ · e^{-Y²/2} / [√(2π)(1 - X)]。当 μ = 0、σ = USD 10 million、置信水平 X = 99%（对应 Y = N⁻¹(0.99) = 2.3263）时，99% ES 与 99% VaR 的大小关系是：",
+      "options": [
+        "99% ES 严格小于 99% VaR",
+        "99% ES 等于 99% VaR",
+        "99% ES 严格大于 99% VaR（约为 2.665σ ≈ 26.65M > 23.26M）",
+        "在正态分布下无法计算 ES"
+      ],
+      "answer": [2],
+      "hint": "ES 是所有超过 VaR 的尾部损失的条件平均值。一群全都大于或等于门槛 V 的数字，它们的平均值一定怎样？",
+      "explanation": "【苏格拉底解析】\n按定义 ES = E[L | L ≥ VaR]，超过门槛值的所有损失的均值必然 ≥ VaR；对于连续分布（如正态分布），99% ES = σ · φ(2.3263)/0.01 ≈ 2.665σ，严格大于 99% VaR = 2.326σ。\n\n【再想一步】为什么《巴塞尔协议 III》（Basel III / FRTB）将市场风险交易账户监管指标从 VaR 切换为了 ES？（提示：更好捕捉尾部肥尾风险，且满足次可加性）",
+      "difficulty": "easy",
+      "tags": ["正态ES", "VaR vs ES"],
+      "source": "notes/07-var-es-and-coherent-measures.md §2"
+    },
+    {
+      "id": "ch07-013",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "在管理银行交易部门市场风险时，对于同样一组业务线：固定收益 VaR = 40M、外汇 VaR = 7M、股票 VaR = 20M、商品 VaR = 8M（合计 75M），但在银行年报（Slide 6）中披露的总交易 VaR（CIB trading VaR）仅为 42M。这中间减少的 -33M 在报表中被称为什么？",
+      "options": [
+        "操作风险罚款",
+        "分散化收益（Diversification benefit）",
+        "未实现利息收入",
+        "税收抵扣额"
+      ],
+      "answer": [1],
+      "hint": "核对 Slide 6 年报截图表格第五行：“Diversification benefit to CIB trading VaR: (33)”。",
+      "explanation": "【苏格拉底解析】\nLecture 5 Slide 6 真实银行年报（2019 平均日 VaR）：\nFixed income (40) + FX (7) + Equities (20) + Commodities (8) = 75；扣除各资产类别之间非完全相关带来的分散化收益 Diversification benefit (-33) 后，实际组合总交易 VaR = 42M。\n\n【再想一步】如果在极端金融危机中所有风险资产相关性瞬间趋近于 +1，那这 -33M 的分散化收益会发生什么？（答案：大幅缩水甚至消失，组合 VaR 会迅速逼近各分部之和 75M！）",
+      "difficulty": "easy",
+      "tags": ["分散化收益", "银行年报"],
+      "source": "notes/07-var-es-and-coherent-measures.md §1.1"
+    },
+    {
+      "id": "ch07-014",
+      "chapter": "ch07",
+      "type": "tf",
+      "question": "判断：相比于 VaR，Expected Shortfall（ES）不仅更容易向完全不懂量化的高管解释，而且在历史数据回测（Backtesting）方面也比 VaR 更简单直接。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": [1],
+      "hint": "核对 Lecture 5 Slide 14“Disadvantages of ES”的 1 和 2 两点！",
+      "explanation": "【苏格拉底解析】\n错误！Lecture 5 Slide 14 明确列出 ES 的两大缺点：\n1. 不如 VaR 简单直观，较难向非技术人士解释（Not as simple as VaR and difficult to understand）；\n2. **回测流程比 VaR 困难得多（Back-testing procedure is more difficult for ES）**，因为检验条件尾部期望需要足够多且准确的极端尾部样本均值估计，而非仅仅数突破天数。\n\n【再想一步】记住课堂口诀：ES 理论性质完美（一致、次可加、看全尾），但实务沟通和回测难度高于 VaR。",
+      "difficulty": "easy",
+      "tags": ["ES优缺点", "回测难度"],
+      "source": "notes/07-var-es-and-coherent-measures.md §2"
+    },
+    {
+      "id": "ch07-015",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "在 Lecture 5 Slide 26 给出的“T 日 VaR 与 1 日 VaR 比值表”中，当自相关系数 r = 0.00 时，10 天 VaR / 1 天 VaR = 3.16（即 √10）。当自相关系数上升到 r = 0.10 时，10 天 VaR 与 1 天 VaR 的比值变为 3.46。若已知某组合 1 日 99% VaR 为 100 万美元且收益自相关 r = 0.10，其 10 日 99% VaR 约为：",
+      "options": [
+        "316 万美元",
+        "346 万美元",
+        "100 万美元",
+        "1,000 万美元"
+      ],
+      "answer": [1],
+      "hint": "直接用比值 3.46 乘以 1 日 VaR！",
+      "explanation": "【苏格拉底解析】\n由 Slide 26 表格直接查得：T = 10 Days、r = 0.10 对应的缩放系数为 3.46，因此 10 日 VaR = 100 万 × 3.46 = 346 万美元（比忽视自相关时的 316 万高出近 10%）。\n\n【再想一步】如果自相关系数进一步升到 r = 0.20 且持有期延长到 250 天，该比值会从 √250 = 15.81 膨胀到多少？（表格数值：19.35！）",
+      "difficulty": "easy",
+      "tags": ["自相关缩放", "Slide 26"],
+      "source": "notes/07-var-es-and-coherent-measures.md §4.2"
+    },
+    {
+      "id": "ch07-016",
+      "chapter": "ch07",
+      "type": "single",
+      "question": "某风控分析师分别计算了当前组合剔除资产 X 后的 VaR 减少量（称为“增量 VaR”），以及“边际 VaR × 资产 X 头寸”（称为“成分 VaR”）。下列说法正确的是：",
+      "options": [
+        "两者定义完全相同，在任何组合中数值都严格相等",
+        "成分 VaR（Component VaR）= 边际 VaR × 头寸规模，用于将总 VaR 无缝分摊到各子头寸；而增量 VaR（Incremental VaR）衡量的是完全加入或剔除整个子头寸前后总 VaR 的离散差额",
+        "增量 VaR 永远等于零",
+        "边际 VaR 的单位是美元，而成分 VaR 是无量纲比率"
+      ],
+      "answer": [1],
+      "hint": "边际 VaR 是“偏导数（每多投 1 块钱增加多少 VaR）”，成分 VaR 是“分摊额”，增量 VaR 是“整体增删前后的差值”。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 14 / Lecture 5 Slide 24 区分了三个概念：\n- Marginal VaR：偏导数 ∂VaR/∂xᵢ；\n- Component VaR：xᵢ · (∂VaR/∂xᵢ)，各资产之和恰好等于总 VaR（欧拉齐次定理）；\n- Incremental VaR：VaR(P) - VaR(P \\ {i})，整块加入或移除某个头寸引起的非线性离散变化，对大头寸而言通常不等于 Component VaR。\n\n【再想一步】当某项资产在组合中的权重非常微小（趋于无穷小 dxᵢ）时，它的 Incremental VaR 和 Component VaR 会趋于什么关系？（答案：趋于相等！）",
+      "difficulty": "medium",
+      "tags": ["Portfolio VaR", "概念辨析"],
+      "source": "notes/07-var-es-and-coherent-measures.md §4.1"
+    }
+  ]
+}

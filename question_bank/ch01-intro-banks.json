@@ -1,0 +1,231 @@
+{
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "01. 风险导论、商业银行与投行"
+    }
+  ],
+  "coverage": [
+    "六大金融风险分类与非金融风险边界",
+    "风险管理三步闭环、五类控制策略与 QRM 局限性",
+    "商业银行资产负债表高杠杆脆弱性与压力测试",
+    "SVB 硅谷银行倒闭机制与 AC / FVOCI / FVTPL 三类债券会计对比",
+    "一级/二级市场、Broker vs Dealer 与现代投行业务"
+  ],
+  "questions": [
+    {
+      "id": "ch01-001",
+      "chapter": "ch01",
+      "type": "single",
+      "question": "某金融机构因错误使用了未考虑肥尾特征的正态 VaR 模型，导致在市场剧烈波动下做出错误仓位决策并蒙受亏损。按照 Lecture 1 的风险分类，该决策失误本身主要归属于哪类金融风险？",
+      "options": [
+        "信用风险（Credit risk）",
+        "模型风险（Model risk）",
+        "流动性风险（Liquidity risk）",
+        "声誉风险（Reputational risk）"
+      ],
+      "answer": [1],
+      "hint": "题干强调的根源是“模型本身的局限性或错误使用模型导致不当决策”。Lecture 1 把它单列为哪一类？",
+      "explanation": "【苏格拉底解析】\nLecture 1 Slide 3 明确定义：Model risk（模型风险）是指“因模型的局限性（model limitations）或错误使用模型而做出不当决策”的风险。\n\n【陷阱拆解】\n- 市场价格波动本身是 Market risk，但因“误用模型/忽略模型前提”引发的决策失误属于 Model risk。\n\n【再想一步】如果银行员工在后台操作时把卖出方向输成了买入方向，这又属于哪类风险？（答案：Operational risk 操作风险）",
+      "difficulty": "easy",
+      "tags": ["风险分类", "模型风险"],
+      "source": "notes/01-intro-and-financial-institutions.md §1"
+    },
+    {
+      "id": "ch01-002",
+      "chapter": "ch01",
+      "type": "multi",
+      "question": "今天 ABC 公司股价为 USD 100，Bank A 向 Bank B 买入一份 3 个月后以 USD 100 购买 100 股 ABC 的股票远期合约。3 个月内 Bank A 面临的核心金融风险有哪些？",
+      "options": [
+        "市场风险：若到期时 ABC 股价跌至 USD 70，Bank A 仍须以 USD 100 买入而亏损",
+        "信用风险：若到期时 ABC 股价涨至 USD 130，Bank B 可能违约拒绝交割股票",
+        "因为该远期是场外双边合约且目前价格等于即期价，Bank A 在到期前没有任何市场风险",
+        "因为 Bank A 是买方而非卖方，Bank A 绝不会承受信用风险"
+      ],
+      "answer": [0, 1],
+      "hint": "试想到期时股票大跌和大涨两种极端情景：大跌时谁亏？大涨时谁有动机违约？",
+      "explanation": "【苏格拉底解析】\nLecture 1 Slide 8 经典案例：\n- 选项 A 正确：远期锁定买价为 USD 100，若市价下跌，多头承担价格下行的市场风险。\n- 选项 B 正确：若市价大幅高于 USD 100，合约对 Bank A 为正值、对 Bank B 为负值，Bank B 存在违约不履约的对手方信用风险。\n- 选项 C、D 错误：远期合约无论方向如何，均同时承载价格波动风险与当合约处于实值状态时的对手方信用风险。\n\n【再想一步】如何降低 Bank B 在合约处于浮亏时的违约动机？（提示：第 9 章的变动保证金 Variation Margin）",
+      "difficulty": "medium",
+      "tags": ["远期合约风险", "市场风险", "信用风险"],
+      "source": "notes/01-intro-and-financial-institutions.md §1"
+    },
+    {
+      "id": "ch01-003",
+      "chapter": "ch01",
+      "type": "single",
+      "question": "某银行主动退出了高风险的次级按揭贷款业务线以彻底消除相关敞口。这种做法属于五大风险控制策略中的哪一种？",
+      "options": [
+        "风险降低（Risk Reduction）",
+        "风险分散（Risk Diversification）",
+        "风险规避（Risk Avoidance）",
+        "风险转移（Risk Transfer）"
+      ],
+      "answer": [2],
+      "hint": "注意关键词：“主动放弃或限制高风险业务，从源头彻底消除”。这与“保留业务但买保险”或“优化流程”有何不同？",
+      "explanation": "【苏格拉底解析】\n- Risk Avoidance（风险规避）指主动放弃或限制高风险业务活动，从源头消除特定风险。\n- Risk Reduction 是保留业务但通过内控/流程优化减轻损失；Risk Diversification 是分散集中度；Risk Transfer 是通过保险或衍生品对冲转嫁风险；Risk Compensation 是计提拨备或风险定价补偿。\n\n【再想一步】为什么银行不可能对所有业务都采取 Risk Avoidance？",
+      "difficulty": "easy",
+      "tags": ["风险控制策略", "风险规避"],
+      "source": "notes/01-intro-and-financial-institutions.md §2.1"
+    },
+    {
+      "id": "ch01-004",
+      "chapter": "ch01",
+      "type": "tf",
+      "question": "判断：量化风险管理（QRM）只要数学模型足够复杂精密，就可以成为风险管理的终极答案，无需依赖管理者对市场实务的理解或沟通能力。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": [1],
+      "hint": "回想 Lecture 1 Slide 10“A reminder!”的红字标题以及好风险管理者的四大素质。",
+      "explanation": "【苏格拉底解析】\n错误！Lecture 1 Slide 10 明确强调：“QRM is not the ultimate answer to risk management!” 优秀的风险管理者还必须具备全局视野（Big picture）、分析能力、对市场实务的深刻理解（Market practice）以及良好的沟通能力（Communication skill）。\n\n【再想一步】为何“沟通能力”被放在与数学分析同等重要的位置？因为风险量化结果必须向非技术背景的高管和监管层清晰传达。",
+      "difficulty": "easy",
+      "tags": ["QRM局限性", "风险治理"],
+      "source": "notes/01-intro-and-financial-institutions.md §2.2"
+    },
+    {
+      "id": "ch01-005",
+      "chapter": "ch01",
+      "type": "single",
+      "question": "在课堂商业银行简化资产负债表案例中，总资产为 100。正常年份净利息收入 3.00、非息收入 0.90、非息支出 2.50。若来年贷款损失拨备从 0.80 恶化至 4.00，下列哪种资本结构会直接破产（资不抵债）？",
+      "options": [
+        "存款 90 + 次级债 5 + 股本（Equity）5",
+        "存款 94 + 次级债 5 + 股本（Equity）1",
+        "存款 85 + 次级债 5 + 股本（Equity）10",
+        "三者均不会破产，因为存款足以覆盖拨备"
+      ],
+      "answer": [1],
+      "hint": "先算出拨备恶化后的税前营业利润：3.00 - 4.00 + 0.90 - 2.50 = ？再对比哪种 Equity 小于该亏损额。",
+      "explanation": "【苏格拉底解析】\n税前营业利润 = 3.00 - 4.00 + 0.90 - 2.50 = -2.60。\n- 当 Equity = 5 时，亏损 2.60 后仍剩 2.40 权益，银行存活；\n- 当激进结构仅有 Equity = 1 时，-2.60 的亏损直接击穿全部 1 单位股本，导致资不抵债而倒闭。\n\n【陷阱拆解】存款是银行的负债而非吸收亏损的缓冲垫；吸收资产减值损失的第一道防线是股本（Equity Capital）。\n\n【再想一步】巴塞尔协议为何强制规定银行必须满足最低核心一级资本充足率？",
+      "difficulty": "medium",
+      "tags": ["商业银行", "杠杆与资本充足"],
+      "source": "notes/01-intro-and-financial-institutions.md §3.2"
+    },
+    {
+      "id": "ch01-006",
+      "chapter": "ch01",
+      "type": "multi",
+      "question": "【不定项辨析】关于硅谷银行（SVB）在 2023 年倒闭的结构性原因，下列描述正确的有：",
+      "options": [
+        "客户高度集中于科技初创企业与风投机构，未投保（Uninsured）存款占总存款比例高达 94%（远高于同业均值 41%）",
+        "低利率期间存款暴增后，SVB 将大量资金配置于长期固定收益证券（占总资产 55%），且其中 78% 归类为持有至到期（HTM）",
+        "美联储快速加息推高债券估值浮亏，叠加 VC 融资放缓引发客户抽贷/提款，迫使 SVB 抛售证券实现亏损并触发两天超 1,400 亿美元挤兑",
+        "SVB 倒闭的主要原因是发放了大量高违约率的次级个人信用卡贷款导致坏账率飙升"
+      ],
+      "answer": [0, 1, 2],
+      "hint": "对照 Lecture 1 Slide 34 Fed 报告中 SVBFG 与 LBOs 的同行对比表：SVB 资产端重在贷款还是重在证券？",
+      "explanation": "【苏格拉底解析】\n- 选项 A、B、C 均准确还原了 SVB 危机链条：负债端高度集中且未投保大额存款占比 94% $\\to$ 资产端重仓长期美债/MBS（证券占总资产 55%，贷款仅 35%）且 78% 划入 HTM $\\to$ 激进加息导致久期浮亏与存款外流共振。\n- 选项 D 错误：SVB 资产质量在信用违约层面其实并不差（“low credit loss lending”），真正致命的是**利率风险（久期错配）+ 流动性风险（未投保客户集中挤兑）**。\n\n【再想一步】为何 78% 划入 HTM 会计分类在流动性危机来临时反而成为致命枷锁？",
+      "difficulty": "medium",
+      "tags": ["SVB案例", "利率风险", "流动性挤兑"],
+      "source": "notes/01-intro-and-financial-institutions.md §4.1"
+    },
+    {
+      "id": "ch01-007",
+      "chapter": "ch01",
+      "type": "single",
+      "question": "假设银行年初以 1,000 万元买入一张每年付息 30 万元的债券，年内市场利率上升使其公允价值跌至 960 万元（浮亏 40 万元）。若该债券被分类为 FVOCI（以公允价值计量且其变动计入其他综合收益），年末财务报表会如何体现？",
+      "options": [
+        "资产负债表仍记为 1,000 万元，利润表确认 30 万元利息收入",
+        "资产负债表记为 960 万元，利润表仅确认 30 万元利息收入，净资产因 OCI 减少而直接下降 40 万元",
+        "资产负债表记为 960 万元，利润表确认 30 万利息减去 40 万跌价损失，净利润为 -10 万元",
+        "资产负债表和利润表均不反映任何变化，直到债券到期"
+      ],
+      "answer": [1],
+      "hint": "逐一区分三大分类：哪个在 B/S 按市价、I/S 只记利息、同时直接把未实现跌价计入 OCI 削弱净资产？",
+      "explanation": "【苏格拉底解析】\nLecture 1 Slide 31–32 对比：\n- **AC（摊余成本）**：B/S 记 1,000 万，I/S 记 +30 万利息，净资产暂不受浮亏直接冲击（选项 A）。\n- **FVOCI**：B/S 按公允价值记 960 万，I/S 仍只确认 +30 万利息，但 40 万公允价值下跌计入其他综合收益（OCI），**直接减少净资产 40 万**（选项 B 正确）。\n- **FVTPL**：B/S 记 960 万，I/S 直接计入 40 万跌价损失，使当期净利变动为 30 - 40 = -10 万（选项 C）。\n\n【再想一步】三类会计分类下，当期利润波动性从大到小如何排序？（答案：FVTPL > FVOCI > AC）",
+      "difficulty": "medium",
+      "tags": ["债券会计分类", "FVOCI", "银行报表"],
+      "source": "notes/01-intro-and-financial-institutions.md §4.2"
+    },
+    {
+      "id": "ch01-008",
+      "chapter": "ch01",
+      "type": "single",
+      "question": "在三类债券投资会计分类中，按当期利润（Income Statement）波动性从高到低排列，正确的顺序是：",
+      "options": [
+        "AC > FVOCI > FVTPL",
+        "FVOCI > FVTPL > AC",
+        "FVTPL > FVOCI > AC",
+        "FVTPL > AC = FVOCI（仅持有且未卖出前）"
+      ],
+      "answer": [2],
+      "hint": "请回忆 Lecture 1 Slide 31 右侧“Key Takeaways”框中的明确总结。",
+      "explanation": "【苏格拉底解析】\nLecture 1 Slide 31 Key Takeaways 原文总结：\n- Profit volatility: FVTPL > FVOCI > AC（虽然在未卖出前 FVOCI 与 AC 的当期利息收入相同，但若涉及卖出或减值，FVOCI 的累计 OCI 变动会转出影响损益，整体利润波动性仍高于纯粹持有至到期的 AC）。\n- Net asset impact: FVOCI direct; AC/FVTPL indirect。\n\n【再想一步】如果监管机构把未实现损益也强制计入银行监管资本，哪类银行受加息冲击最大？",
+      "difficulty": "easy",
+      "tags": ["FVTPL", "FVOCI", "AC"],
+      "source": "notes/01-intro-and-financial-institutions.md §4.2"
+    },
+    {
+      "id": "ch01-009",
+      "chapter": "ch01",
+      "type": "single",
+      "question": "在证券二级市场中，经纪商市场（Broker Market）与做市商市场（Dealer Market）的根本区别在于：",
+      "options": [
+        "Broker 只服务个人投资者，Dealer 只服务机构投资者",
+        "Broker 代表客户撮合买卖双方直接成交（on behalf of others），而 Dealer 用自有资金作为交易对手方直接报价成交（on their own behalf）",
+        "Broker 只交易股票，Dealer 只交易政府债券",
+        "Broker 市场只在交易所存在，Dealer 市场只在银行柜台存在"
+      ],
+      "answer": [1],
+      "hint": "谁充当“中间接盘侠”并承担库存风险？谁只是“牵线搭桥赚佣金”？",
+      "explanation": "【苏格拉底解析】\nLecture 1 Slide 38 原文：“A broker executes the trade on behalf of others while a dealer trades on their own behalf.” 做市商（Dealer / Market Maker）以自有账户报出买卖双边价格并承担库存头寸与价格波动风险；经纪商（Broker）仅负责将买方与卖方撮合在一起直接成交。\n\n【再想一步】投资银行中的 “Broker-Dealer” 为什么常同时具备两种身份？",
+      "difficulty": "easy",
+      "tags": ["Broker vs Dealer", "二级市场"],
+      "source": "notes/01-intro-and-financial-institutions.md §5"
+    },
+    {
+      "id": "ch01-010",
+      "chapter": "ch01",
+      "type": "multi",
+      "question": "【不定项陷阱】关于现代投资银行（Modern Investment Banking）的业务部门划分，下列说法正确的有：",
+      "options": [
+        "企业融资与咨询（Corporate Finance / Advisory）涵盖并购重组（M&A）及政府国有资产私有化咨询",
+        "债务市场（Debt Markets / FICC）通常包含外汇、政府债、公司债、信用衍生品以及常规/结构化衍生品业务",
+        "股票市场（Equity Markets）既包括新股发行承销（ECM），也包括现金股票及股票衍生品的研究、销售与交易",
+        "现代投资银行的核心利润完全来自于向零售储户吸收活期存款并发放个人按揭贷款"
+      ],
+      "answer": [0, 1, 2],
+      "hint": "对比 Lecture 1 Part 2（商业银行）与 Part 3（投资银行） slides 41–43 的三大业务树。",
+      "explanation": "【苏格拉底解析】\n- 选项 A、B、C 均与 Lecture 1 Slides 41–43 业务架构完全一致。\n- 选项 D 错误：向零售储户吸收存款并发放个人按揭贷款属于**商业银行（Commercial Banks）**的核心传统职能，而非投资银行。\n\n【再想一步】外汇（Foreign Exchange）在 Slide 42 的投行架构中归属于哪一大板块？（答案：Debt Markets）",
+      "difficulty": "easy",
+      "tags": ["现代投行", "业务架构"],
+      "source": "notes/01-intro-and-financial-institutions.md §5"
+    },
+    {
+      "id": "ch01-011",
+      "chapter": "ch01",
+      "type": "single",
+      "question": "按照 Lecture 1 对中国商业银行体系与政策性银行的划分，以下哪家银行不属于“三大政策性银行”？",
+      "options": [
+        "国家开发银行（CDB）",
+        "中国进出口银行（CEIB）",
+        "中国农业发展银行（ADBC）",
+        "中国农业银行（ABC）"
+      ],
+      "answer": [3],
+      "hint": "注意区分“中国农业银行”与“中国农业发展银行”！前者在 2025 全球银行资产排名中位居第几位？",
+      "explanation": "【苏格拉底解析】\nLecture 1 Slide 17 指出，三大政策性银行（Policy Banks）分别为：国家开发银行（CDB）、中国进出口银行（CEIB）、中国农业发展银行（ADBC），旨在将政策性金融与商业性金融分离。\n而中国农业银行（Agricultural Bank of China）属于国有大型商业银行（2025 年全球总资产排名第 2）。\n\n【再想一步】根据 Slide 19 数据，2025 年中国银行业净利润占比最高的是哪一类机构？（答案：大型商业银行占 54%）",
+      "difficulty": "easy",
+      "tags": ["中国银行体系", "政策性银行"],
+      "source": "notes/01-intro-and-financial-institutions.md §3.1"
+    },
+    {
+      "id": "ch01-012",
+      "chapter": "ch01",
+      "type": "single",
+      "question": "在量化风险管理（QRM）框架（Lecture 1 Slide 9）中，数学（概率论与统计学）主要通过“分布建模（相关性和方差）”来应对哪三大核心难题？",
+      "options": [
+        "极端事件、相依性与集中度、尺度问题",
+        "客户投诉、税务筹划、会计准则变更",
+        "汇率报价惯例、日计数惯例、交易时间差",
+        "网点选址、柜员排班、IT 服务器采购"
+      ],
+      "answer": [0],
+      "hint": "回想 Slide 9 中 QRM 大括号指向的三个黄色方框。",
+      "explanation": "【苏格拉底解析】\nLecture 1 Slide 9 结构图明确列出 QRM 应对的三大核心随机性问题：\n1. Extreme events（极端事件）；\n2. Interdependence and concentration（相依性与集中度）；\n3. Problem of scale（尺度问题）。\n三者共同指向核心方法论：Distribution – Modelling correlation and variance。\n\n【再想一步】本课程后续学习的 EVT（极值理论）、相关系数矩阵/PCA、时间平方根 √T 缩放分别对应这三大难题中的哪一个？",
+      "difficulty": "medium",
+      "tags": ["QRM", "三大难题"],
+      "source": "notes/01-intro-and-financial-institutions.md §2.2"
+    }
+  ]
+}

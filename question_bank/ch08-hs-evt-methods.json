@@ -1,0 +1,267 @@
+{
+  "chapters": [
+    {
+      "id": "ch08",
+      "title": "08. 历史模拟、EVT 与 VaR 方法论"
+    }
+  ],
+  "coverage": [
+    "历史模拟法（HS）百分比变动 vs 实际变动、四指数案例与 Stressed VaR/ES",
+    "历史模拟法分位数标准误、时间指数加权（λ=0.995）与波动率缩放",
+    "Bootstrap 置信区间与 Delta-Gamma 近似加速",
+    "极值理论（EVT）Gnedenko 定理、广义帕累托分布（GPD）与 VaR/ES 封闭解",
+    "Lecture 8：VaR 五大故障源、参数法 vs HS 优缺点、债券 VaR 两路径与数据完整性治理"
+  ],
+  "questions": [
+    {
+      "id": "ch08-001",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "在历史模拟法（Historical Simulation）中，对于“股票指数”与“国债收益率（利率）/ 信用利差”两类风险因子，构造明日第 i 个情景的合理做法分别是：",
+      "options": [
+        "两者都必须使用绝对实际变动 (vᵢ - vᵢ₋₁)",
+        "两者都必须使用百分比相对变动 (vᵢ / vᵢ₋₁)",
+        "股票指数通常匹配百分比相对变动 vₙ(vᵢ/vᵢ₋₁)；而利率、信用利差和波动率通常匹配实际绝对变动 vₙ + (vᵢ - vᵢ₋₁)",
+        "股票指数匹配实际变动，利率匹配百分比变动"
+      ],
+      "answer": [2],
+      "hint": "想一想：如果今天利率只有 0.1%（甚至接近 0 或为负），用“百分比变动”乘以 0.1% 会发生什么？核对 Hull Ch. 13 Slides 3–4。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 13 Slides 3–4 明确规定：\n- 股价、汇率等通常匹配百分比变动：vₙ(vᵢ/vᵢ₋₁)；\n- 利率、信用利差（credit spreads）和波动率等可能接近零或为负的变量，通常匹配实际变动：vₙ + (vᵢ - vᵢ₋₁)。\n\n【再想一步】在 2020 年负利率时代，如果强行对欧元区短期利率用百分比公式 vᵢ / vᵢ₋₁ 甚至会导致正负号翻转或分母为零！",
+      "difficulty": "easy",
+      "tags": ["历史模拟法", "情景生成"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §1.1"
+    },
+    {
+      "id": "ch08-002",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "在 Hull Ch. 13 的四指数全球股票组合历史模拟法实例（500 个等权重历史情景，2008-09-25）中，最坏的 6 个单日损失（单位 $000s）依次为：477.841, 345.435, 282.204, 277.041, 253.385, 217.974。按 Hull Table 13.4 的标准规则，1 日 99% VaR 与 1 日 99% ES 分别是：",
+      "options": [
+        "VaR = $477,841；ES = $345,630",
+        "VaR = $253,385（第 5 差）；ES = $345,630（前 4 差均值）",
+        "VaR = $217,974（第 6 差）；ES = $327,181",
+        "VaR = $282,204；ES = $400,914"
+      ],
+      "answer": [1],
+      "hint": "500 个等权情景的 1% 尾部对应前 5 个最差值（5/500 = 1%）。Table 13.4 把第几个作为 VaR、把前几个的均值作为 ES？",
+      "explanation": "【苏格拉底解析】\nHull Ch. 13 Slide 8（Table 13.4）：\n- 1 日 99% VaR = 第 5 差损失 = $253,385；\n- 1 日 99% ES = 前 4 差（严格差于 VaR 的损失）均值 = (477,841 + 345,435 + 282,204 + 277,041) / 4 = $345,630。\n（注：选项 D 的 $282,204 与 $400,914 是启用 λ = 0.995 时间指数加权后的 Table 13.5 结果！）\n\n【再想一步】为什么在同一套数据上引入 λ = 0.995 时间指数加权后，99% VaR 从 253k 跳升到了 282k？（提示：2008 年 9 月之前不久刚发生了剧烈动荡，近期情景权重远高于 0.002）",
+      "difficulty": "easy",
+      "tags": ["Table 13.4", "HS计算"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §1.2"
+    },
+    {
+      "id": "ch08-003",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "在评估历史模拟法分位数估计的抽样精度时（Example 13.1，Slide 10–11），如果样本数 n 从 500 增加到 2,000（假设分布近似与密度 f(x) 保持不变），分位数标准误 SE = (1/f(x))√[q(1-q)/n] 会如何变化？",
+      "options": [
+        "增大为原来的 2 倍",
+        "缩小为原来的 1/4",
+        "缩小为原来的 1/2（因为 1/√2000 = ½ × 1/√500）",
+        "保持不变，与样本量无关"
+      ],
+      "answer": [2],
+      "hint": "看标准误公式里分母中的 n 在根号里面！n 扩大 4 倍，√n 扩大几倍？",
+      "explanation": "【苏格拉底解析】\n由公式 SE = (1/f(x))√[q(1-q)/n]，标准误与 √n 成反比。当 n 从 500 翻 4 倍至 2,000 时，√n 变为 2 倍，因此标准误从 $1.67M 减半至约 $0.835M。\n\n【再想一步】虽然增加样本量 n 能压低抽样标准误，但把历史窗口拉太长（如 8 年）在实务中又会遇到什么致命问题？（提示：Lecture 8 Slide 8——早年数据与当前市场机制已不具同等相关性！）",
+      "difficulty": "medium",
+      "tags": ["VaR标准误", "Example 13.1"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §2.1"
+    },
+    {
+      "id": "ch08-004",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "在传统等权历史模拟法（500 天）中，即使昨天市场刚刚爆发了超越过去 500 天任何一天的历史罕见暴跌，传统 HS 为什么也无法立刻把这一天之后的明日预测损失抬升到新高度？而在 Hull-White 波动率缩放历史模拟法中（Slides 14–16），这个问题是如何被解决的？",
+      "options": [
+        "因为传统 HS 下每个情景损失只能等于历史实际发生过的单日变动本身；而波动率缩放将历史第 i 天的变动乘以当前波动率与历史当日波动率之比 (σₙ₊₁ / σᵢ)，在高波动时期能按比例放大所有历史情景的变动幅度",
+        "因为波动率缩放直接丢弃所有历史数据，改用纯正态分布公式",
+        "因为传统 HS 默认把最坏的 5 个情景全部删除",
+        "因为波动率缩放只对无风险利率进行缩放"
+      ],
+      "answer": [0],
+      "hint": "对比 Table 13.4（最大损失 477k，VaR 253k）与 Table 13.7（最大损失 1,082k，VaR 602k）为什么差了超过一倍！",
+      "explanation": "【苏格拉底解析】\nHull Ch. 13 Slides 14–16：\n如果今天市场波动率（EWMA/GARCH 估算的 σₙ₊₁）达到了平时的两倍，哪怕过去第 i 天只波动了 2%，乘以放大倍数 β = σₙ₊₁ / σᵢ 后就会变成 4% 的情景变动，从而使模型能够“合理创造出超越历史单一极值的新情景”（如 4 指数案例中 VaR 从 $253,385 迅速响应升至 $602,968）。\n\n【再想一步】相比逐个资产做单因子波动率缩放（Slide 14），Slide 17 的“组合层波动率缩放（β_P）”有什么计算优势？",
+      "difficulty": "medium",
+      "tags": ["波动率缩放", "Hull-White HS"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §2.3"
+    },
+    {
+      "id": "ch08-005",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "在极值理论（Extreme Value Theory, EVT，Slides 20–25）中，使用阈值超额法（POT）拟合超过足够高阈值 u 的尾部条件分布时，Gnedenko 定理表明其极限分布是：",
+      "options": [
+        "标准正态分布",
+        "泊松分布（Poisson Distribution）",
+        "广义帕累托分布（Generalized Pareto Distribution, GPD），由形状参数 ξ 和尺度参数 β 刻画",
+        "均匀分布（Uniform Distribution）"
+      ],
+      "answer": [2],
+      "hint": "核对 Hull Ch. 13 Slides 20–21：G_{ξ,β}(y) = 1 - [1 + (ξ/β)y]^{-1/ξ}。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 13 Slides 20–21：Gnedenko 定理证明，对于广泛一类分布，只要阈值 u 选得足够高，条件超出分布 (v - u | v > u) 收敛于广义帕累托分布（GPD），具有两个参数：形状参数 ξ（shape parameter）与尺度参数 β（scale parameter）。\n\n【再想一步】如果我们要用这套右尾 EVT 公式来研究“资产收益率的左尾（极端暴跌）”，该怎么做简单变换？（答案：对变量取负号 -x，转化为研究损失的右尾！）",
+      "difficulty": "easy",
+      "tags": ["EVT", "广义帕累托分布"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §3"
+    },
+    {
+      "id": "ch08-006",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "利用极值理论（EVT）的 GPD 参数估计四指数组合尾部风险，已知总样本 n = 500，阈值 u = 160（$000s），超过阈值 u 的样本数 nᵤ = 22，MLE 估计得到形状参数 ξ = 0.30、尺度参数 β = 60。根据 Slide 25 封闭公式，计算 99% 置信水平下的 VaR 与 ES（注意先求 VaR 再代入 ES）：",
+      "options": [
+        "VaR ≈ 271.9，ES ≈ 405.6",
+        "VaR ≈ 207.2，ES ≈ 313.1",
+        "VaR ≈ 160.0，ES ≈ 220.0",
+        "VaR ≈ 253.4，ES ≈ 345.6"
+      ],
+      "answer": [0],
+      "hint": "先算 (n/nᵤ)(1-q) = (500/22)(0.01) = 5/22 ≈ 0.22727。取其 -0.30 次方减 1，乘以 β/ξ = 200，再加上 u = 160！最后代入 ES = (VaR + β - ξu)/(1 - ξ)。",
+      "explanation": "【苏格拉底解析】\n按 Hull Ch. 13 Slide 25 公式分步计算：\n1. (n/nᵤ)(1 - q) = (500/22) × 0.01 = 5/22 ≈ 0.227273。\n2. 0.227273^{-0.30} = (4.4)^{0.30} ≈ 1.55968，减 1 得 0.55968。\n3. VaR = 160 + (60/0.30) × 0.55968 = 160 + 200 × 0.55968 = 271.94 ≈ 271.9。\n4. ES = (271.94 + 60 - 0.30×160) / (1 - 0.30) = (271.94 + 60 - 48) / 0.70 = 283.94 / 0.70 = 405.62 ≈ 405.6。\n\n【再想一步】用 EVT 估计的 99% VaR（271.9k）比等权历史模拟法的 253.4k 高出一截，因为平滑尾部捕捉了极端衰减特性！",
+      "difficulty": "hard",
+      "tags": ["EVT", "VaR与ES计算"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §3"
+    },
+    {
+      "id": "ch08-007",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "在极值理论（EVT）的尾部概率表达式 Prob(v > x) = (nᵤ/n)[1 + ξ(x - u)/β]^{-1/ξ} 中，当取 u = β/ξ 时，该式恰好等价于我们在第 6 章（Ch. 10）学过的幂律（Power Law）Prob(v > x) = K x^{-α}。其中幂律尾部指数 α 与 GPD 形状参数 ξ 的关系是：",
+      "options": [
+        "α = ξ",
+        "α = 1 / ξ",
+        "α = β / ξ",
+        "α = 1 - ξ"
+      ],
+      "answer": [1],
+      "hint": "对比指数部分 -1/ξ 和 -α！核对 Hull Ch. 13 Slide 24。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 13 Slide 24 原文：\n当 u = β/ξ 时，[1 + ξ(x - u)/β]^{-1/ξ} = (ξx/β)^{-1/ξ}，于是 Prob(v > x) = K x^{-α}，其中 α = 1/ξ，K = (nᵤ/n)(ξ/β)^{-1/ξ}。\n这从理论深层解释了为什么幂律在金融市场极端尾部现象中如此普遍成立！\n\n【再想一步】形状参数 ξ 越大（从而 α = 1/ξ 越小），分布的尾部是更肥还是更瘦？（答案：ξ 越大，尾部越肥重！）",
+      "difficulty": "medium",
+      "tags": ["EVT", "Power Law"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §3"
+    },
+    {
+      "id": "ch08-008",
+      "chapter": "ch08",
+      "type": "multi",
+      "question": "在 Lecture 8（VaR Methodologies Slide 2）中，实际使用 VaR 模型可能出现故障的五大潜在原因包括：",
+      "options": [
+        "理论健全性不足（Theoretical soundness）",
+        "数据完整性问题（Data integrity）",
+        "模型假设失效（Assumption failure）",
+        "模型性能随时间退化（Performance deteriorating through time）与支撑模型的底层基础设施薄弱（Poor infrastructure）"
+      ],
+      "answer": [0, 1, 2, 3],
+      "hint": "逐条对照 Lecture 8 Slide 2“What can go wrong?”的 1–5 条清单。",
+      "explanation": "【苏格拉底解析】\n四项全对，完整涵盖 Lecture 8 Slide 2 的五大核心问题：\n1. Theoretical soundness；\n2. Data integrity；\n3. Assumption failure；\n4. Performance deteriorating through time；\n5. Poor infrastructure to support models。\n\n【再想一步】如果跨时区交易的同一资产报价时间不一致（Nonsynchronous data），这属于上述五大问题中的哪一类？（答案：Data integrity 数据完整性）",
+      "difficulty": "easy",
+      "tags": ["VaR故障源", "Lecture 8"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §4.1"
+    },
+    {
+      "id": "ch08-009",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "在计算债券 VaR 时（Lecture 8 Slides 4–6），对比“Approach 1：基于久期与 PV01 的 Delta-Normal 方差-协方差法”与“Approach 2：模拟收益率冲击 εᵢ ~ N(0, σ²) 后代入精确债券现金流折现重估”，以下哪一项误差是 Approach 2 成功消除但仍未完全解决的问题？",
+      "options": [
+        "Approach 2 消除了因忽略凸性带来的线性近似误差，但仍保留了“收益率曲线平行移动”和“利率正态分布”的假设局限",
+        "Approach 2 彻底解决了非平行曲线扭曲与肥尾非正态问题，但引入了久期线性误差",
+        "Approach 1 没有线性误差，Approach 2 才有线性误差",
+        "两种方法算出的结果永远完全一模一样"
+      ],
+      "answer": [0],
+      "hint": "对比 Slide 4“Issues”（3 点：linearity, flat yield curve, normal distribution）和 Slide 6“Issues”（仅剩 2 点！少了哪一点？）。",
+      "explanation": "【苏格拉底解析】\nLecture 8 Slides 4 & 6：\n- Approach 1（99% VaR = PV01 × σ × N⁻¹(99%)）：线性近似，误差随久期增大而显著放大（Slide 5 30 年债误差图）；\n- Approach 2（ΔP = Σ CF/(1+rₜ)^t - Σ CF/(1+rₜ+εᵢ)^t）：通过精确折现全值重估消除了线性/凸性近似误差，但仍假设“Yield curve is assumed to be moving up/down only（平行移动）”与“Normal distribution of rate movement”。\n\n【再想一步】在利率大幅波动下，对于同样面值的 1 年期债和 30 年期债，Approach 1 的线性误差哪个更大？（答案：30 年期债，因其久期大、凸性大）",
+      "difficulty": "medium",
+      "tags": ["债券VaR", "Delta-Normal vs 全值重估"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §4.3"
+    },
+    {
+      "id": "ch08-010",
+      "chapter": "ch08",
+      "type": "multi",
+      "question": "【不定项辨析】对比参数法（Parametric）与历史模拟法（Historical Simulation）的优缺点（Lecture 8 Slides 3, 7–8），下列正确的有：",
+      "options": [
+        "参数法的优势是统计效力高且常有解析封闭解，劣势是易受假设密度函数失真影响且难以扩展至 Delta-Gamma 模型",
+        "历史模拟法天然内嵌了资产间的真实方差-协方差关系，无需对损益分布做参数假设，能兼容包括期权在内的任意头寸",
+        "历史模拟法可以轻松精确度量刚刚上市、完全没有历史交易记录的新金融工具风险",
+        "历史模拟法对所选样本数据集高度依赖，在等权框架下对近期突发危机反应较慢且难以预测超越历史极值的情景"
+      ],
+      "answer": [0, 1, 3],
+      "hint": "思考第 C 项：如果一个衍生品或股票今天刚上市、只有 5 天历史数据，历史模拟法从哪里找过去 500 天的价格变动？",
+      "explanation": "【苏格拉底解析】\n- 选项 A、B、D 均准确总结了 Lecture 8 Slides 3, 7, 8 的内容。\n- 选项 C 错误：Slide 8 明确指出历史模拟法的一大短板就是“Data availability for new instruments”（新工具缺乏历史数据支持）。\n\n【再想一步】针对新上市股票或缺乏数据的历史缺失日，Lecture 8 Slide 11 给出了哪两种修补缺失数据的方法？（答案：沿用前一日数据，或通过市场因子 beta 回归估算变动）",
+      "difficulty": "medium",
+      "tags": ["参数法 vs 历史模拟法", "优缺点对比"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §4.2"
+    },
+    {
+      "id": "ch08-011",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "在历史模拟法的数据质量控制中（Lecture 8 Slides 10–11），如果某金融资产在某个交易日因休市或系统故障导致数据缺失，讲义列出的两种常规构造修补方法分别是：",
+      "options": [
+        "直接删掉所有其他资产当天的数据，或者随机填入一个正态随机数",
+        "填入前一交易日数据（Fill in previous day's data），或者通过 Beta 因子模型估算其当日变动（Estimate the movement through 'beta'）",
+        "将该资产当日价格强制设为 0",
+        "使用明年同一天的收盘价代替"
+      ],
+      "answer": [1],
+      "hint": "核对 Lecture 8 Slide 11“How to construct missing data?”下的两个子项目。",
+      "explanation": "【苏格拉底解析】\nLecture 8 Slide 11 原文给出两招：\n1. Fill in previous day's data（前向填充，即假定当日无变动，需注意这可能人为制造 0 收益从而轻微压低波动率估计）；\n2. Estimate the movement through 'beta'（借助同市场基准指数或代理因子的 beta 估算合理日变动）。\n\n【再想一步】前向填充法（假定当天价格不变、收益为 0）在连续多日缺失时，对波动率估计会造成什么偏差？",
+      "difficulty": "easy",
+      "tags": ["数据完整性", "缺失值修补"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §4.4"
+    },
+    {
+      "id": "ch08-012",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "关于 Bootstrap 自助法在历史模拟法中的应用（Hull Ch. 13 Slide 18），如果原有 500 个历史日变动数据，为了给计算出的 VaR 构造 95% 置信区间，标准做法是：",
+      "options": [
+        "只取最坏的 25 天数据算一次标准差",
+        "从这 500 个历史日变动中“有放回地随机抽取（sampling with replacement）”1,000 组各含 500 天的样本（共抽样 50 万次），对每组样本分别计算 VaR，进而统计这 1,000 个 VaR 的 95% 置信区间",
+        "不放回抽样 10 次，每次抽 50 天",
+        "直接用样本均值乘以 1.96"
+      ],
+      "answer": [1],
+      "hint": "Bootstrap 的精髓就是“有放回重抽样（with replacement）”——如果不放回，每次抽 500 天结果不是完全一样吗？",
+      "explanation": "【苏格拉底解析】\nHull Ch. 13 Slide 18 原文：“Calculate a 95% confidence interval for VaR by sampling 500,000 times with replacement from daily changes to obtain 1000 sets of changes over 500 days. Calculate VaR for each set and calculate a confidence interval.”\n\n【再想一步】用 Bootstrap 计算得到的置信区间与 Example 13.1 的解析标准误公式相比，有什么优点？（答案：无需强行假设一个平滑正态密度 f(x)）",
+      "difficulty": "easy",
+      "tags": ["Bootstrap", "置信区间"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §2.4"
+    },
+    {
+      "id": "ch08-013",
+      "chapter": "ch08",
+      "type": "single",
+      "question": "在历史模拟法面临大量非线性期权头寸导致逐日全额重估（Full Revaluation）计算耗时过大时，Hull Ch. 13 Slide 19 建议如何大幅加速估算每个情景下的组合价值变动 ΔP？",
+      "options": [
+        "放弃计算所有期权头寸",
+        "采用多变量 Delta-Gamma 二阶泰勒近似：ΔP ≈ Σ δᵢ ΔSᵢ + ½ ΣΣ γᵢⱼ ΔSᵢ ΔSⱼ",
+        "直接把所有历史情景损失除以 2",
+        "只算 5 天历史数据"
+      ],
+      "answer": [1],
+      "hint": "核对 Hull Ch. 13 Slide 19“Computational Issues”的公式！",
+      "explanation": "【苏格拉底解析】\nHull Ch. 13 Slide 19：为避免对整个复杂组合重复进行数百次耗时的全额重估（如蒙特卡洛或有限差分定价），可使用预先算好的一次性 δᵢ 与 γᵢⱼ（含交叉 Gamma γᵢⱼ），快速评估每个历史情景下的组合价值变动 ΔP。\n\n【再想一步】注意这种近似在标的价格变动 ΔS 特别巨大时（如危机极端情景）仍可能存在什么误差？（提示：忽略了三阶及以上高阶导数与隐含波动率变动 Vega）",
+      "difficulty": "easy",
+      "tags": ["Delta-Gamma近似", "计算效率"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §2.4"
+    },
+    {
+      "id": "ch08-014",
+      "chapter": "ch08",
+      "type": "tf",
+      "question": "判断：在 Lecture 8 Slide 12 中，“收益率零均值”、“用 √T 缩放日 VaR”以及“资产收益率服从正态分布”这三项是金融市场中绝对精确、永远不会引发偏差的公理。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": [1],
+      "hint": "Lecture 8 Slide 12 的标题是什么？（Issues with some common assumptions）",
+      "explanation": "【苏格拉底解析】\n错误！Lecture 8 Slide 12 专门指出这三项都是实务中存在显著缺陷的常见简化假设：\n1. 零均值假设在长期限或高漂移资产下会产生系统偏差；\n2. √T 缩放假定每日损益独立同分布，在自相关与波动率聚集下失效；\n3. 正态分布低估金融资产普遍存在的尖峰肥尾（Heavy tails）。\n\n【再想一步】遇到非正态分布（如负 Gamma 带来的左偏）时，我们在 Assignment 2 Q10 用什么方法修正了正态 VaR？（答案：Cornish-Fisher 展开）",
+      "difficulty": "easy",
+      "tags": ["VaR假设反思", "Lecture 8"],
+      "source": "notes/08-historical-sim-evt-and-var-methods.md §4.4"
+    }
+  ]
+}

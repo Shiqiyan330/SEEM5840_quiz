@@ -1,0 +1,270 @@
+{
+  "chapters": [
+    {
+      "id": "ch02",
+      "title": "02. 外汇市场、套息交易与货币市场"
+    }
+  ],
+  "coverage": [
+    "外汇市场报价、Bid/Offer、Big figures/Pips 与做市商价差风险",
+    "交叉汇率双边报价计算法则（同基准 vs 异基准）",
+    "Outright Forward、Forward Points 利率平价、NDF 与 FX Swap",
+    "Carry Trade 机制、六大风险与 2015 SNB 弃守 1.20 瑞郎下限案例",
+    "美国及离岸货币市场工具（T-bills, CP, BA, LIBOR vs SOFR, Repo, SHIBOR/Fixing Repo）",
+    "MMF 货币市场基金与 2008 雷曼“Breaking the Buck”挤兑链条"
+  ],
+  "questions": [
+    {
+      "id": "ch02-001",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "某外汇做市商报出 EUR-USD 1.0819 / 1.0820。若一家对冲基金直接按做市商的买入价（Bid）向其卖出 1,000 万 EUR，做市商接盘后 EUR 兑 USD 贬值至 1.0800 时做市商平仓，该做市商在此次交易中损益如何？",
+      "options": [
+        "盈利 1,000 USD",
+        "亏损 19,000 USD",
+        "亏损 20,000 USD",
+        "盈利 19,000 USD"
+      ],
+      "answer": [1],
+      "hint": "客户卖 EUR 给做市商 = 做市商以 1.0819 买入 1,000 万 EUR 并付出 10,819,000 USD；平仓时做市商只能以 1.0800 卖出 EUR 收回多少 USD？",
+      "explanation": "【苏格拉底解析】\nLecture 2 Slide 15 原题：\n1. 做市商被动接盘：收到 1,000 万 EUR（多头），付出 10,000,000 × 1.0819 = 10,819,000 USD（空头）。\n2. 汇率跌至 1.0800 后对冲平仓：卖出 1,000 万 EUR 收回 10,800,000 USD。\n3. 净损益 = 10,800,000 - 10,819,000 = -19,000 USD（即亏损 19,000 USD）。\n\n【再想一步】如果做市商当初不想留敞口，应当如何在价格跌到 1.0800 之前转移风险？",
+      "difficulty": "easy",
+      "tags": ["做市商点差", "FX报价"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §2.2"
+    },
+    {
+      "id": "ch02-002",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "已知市场双边报价：USD-CNY = 6.7448 / 6.7497，USD-JPY = 109.58 / 109.61。由此推算交叉汇率 CNY-JPY 的 Bid / Offer 报价应为：",
+      "options": [
+        "16.235 / 16.251",
+        "16.247 / 16.239",
+        "16.239 / 16.247",
+        "739.10 / 739.83"
+      ],
+      "answer": [0],
+      "hint": "USD-CNY 与 USD-JPY 拥有相同的基准货币（USD）。买入 1 CNY 卖 JPY 需要先卖 CNY 买 USD（用 USD-CNY 的哪个价？）再卖 USD 买 JPY（用 USD-JPY 的哪个价？）。记住价差只会变宽不会变窄！",
+      "explanation": "【苏格拉底解析】\nLecture 2 Slide 17 规则（Common Base Currency）：\n- CNY-JPY Bid = Bid(USD-JPY) / Offer(USD-CNY) = 109.58 / 6.7497 = 16.235\n- CNY-JPY Offer = Offer(USD-JPY) / Bid(USD-CNY) = 109.61 / 6.7448 = 16.251\n\n【陷阱拆解】若误用 Bid/Bid 和 Offer/Offer，会算出 16.247 / 16.239（出现 Bid > Offer 的倒挂荒谬结果！）。\n\n【再想一步】若已知 GBP-USD = 1.3158/1.3163 与 USD-JPY = 109.58/109.61（基准货币不同），该如何算 GBP-JPY 的 Bid 和 Offer？",
+      "difficulty": "medium",
+      "tags": ["交叉汇率", "Bid-Offer"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §2.3"
+    },
+    {
+      "id": "ch02-003",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "已知 GBP-USD 即期汇率为 1.55（USD per GBP），1 年期（365 天）Eurodollar 利率为 2%（Actual/360），Euro Sterling 利率为 5%（Actual/365）。根据利率平价，1 年期 GBP-USD 远期汇率与远期点数（spot - forward）分别为：",
+      "options": [
+        "1.5955，贴水 0.0455",
+        "1.5061，贴水 0.0439",
+        "1.5500，0",
+        "1.4820，贴水 0.0680"
+      ],
+      "answer": [1],
+      "hint": "持有高息货币 GBP 一年多赚约 3% 利息，无套利要求远期 GBP 必须相对 USD 升值还是贬值（贴水）？注意美元计息按 365/360！",
+      "explanation": "【苏格拉底解析】\nLecture 2 Slide 19 原题：\n1. 1,000,000 USD 存一年得：1,000,000 × (1 + 0.02 × 365/360) = 1,020,277.78 USD。\n2. 换汇成 GBP：1,000,000 / 1.55 = 645,161.29 GBP，存一年得：645,161.29 × 1.05 = 677,419.35 GBP。\n3. 均衡远期汇率：1,020,277.78 / 677,419.35 = 1.5061。\n4. 远期贴水：1.55 - 1.5061 = 0.0439。\n\n【再想一步】高利率货币为什么在远期市场一定是贴水（Forward Discount）？",
+      "difficulty": "medium",
+      "tags": ["Forward Points", "利率平价"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §3"
+    },
+    {
+      "id": "ch02-004",
+      "chapter": "ch02",
+      "type": "multi",
+      "question": "关于无本金交割外汇远期（NDF）与外汇掉期（FX Swap），下列描述正确的有：",
+      "options": [
+        "NDF 在到期时双方全额交割两种货币的名义本金",
+        "NDF 多用于存在资本管制、不可自由兑换的新兴市场货币，在 Fixing Date 比较约定远期价与即期定盘价后仅净额结算差额",
+        "FX Swap 是在近端日按即期汇率交换两种货币，同时约定在远端日按远期汇率反向换回",
+        "从资产负债表角度看，FX Swap 相当于借入一种货币同时贷出另一种货币，但具有表外融资（Off-balance sheet）的特点"
+      ],
+      "answer": [1, 2, 3],
+      "hint": "“Non-Deliverable” 字面意思是什么？交割本金吗？",
+      "explanation": "【苏格拉底解析】\n- 选项 A 错误、选项 B 正确：NDF（Non-Deliverable Forward）之所以“无本金交割”，正是因为新兴市场货币不可自由兑换，到期仅根据约定远期汇率与定盘日即期汇率之差进行净额现金结算。\n- 选项 C、D 正确：Lecture 2 Slide 21 明确指出 FX Swap 等价于一笔货币借入与另一笔货币贷出的组合，且作为表外工具（off-balance sheet）广泛用于银行与企业流动性管理。\n\n【再想一步】在 BIS 2025 年全球外汇市场日均 9.6 万亿美元成交量中，占比最高的工具是哪一个？（答案：FX Swaps，占 42%）",
+      "difficulty": "medium",
+      "tags": ["NDF", "FX Swap"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §3"
+    },
+    {
+      "id": "ch02-005",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "投资者以 0.40% 年利率借入 1,000 万日元（JPY），按即期汇率 ¥120/USD 兑换为美元并以 5.00% 年利率投资 360 天。若 360 天后汇率意外升值至 ¥110/USD（日元大幅升值），该笔套息交易（Carry Trade）的净损益（以日元计）大约为：",
+      "options": [
+        "盈利 ¥460,000",
+        "亏损约 ¥415,000",
+        "盈利 ¥875,000",
+        "盈亏平衡"
+      ],
+      "answer": [1],
+      "hint": "先算期末美元本息总额（83,333.33 × 1.05 = 87,500 USD），再按新汇率 ¥110/USD 换回多少日元？最后减去需归还的日元本息 ¥10,040,000。",
+      "explanation": "【苏格拉底解析】\n- 若汇率维持 ¥120/USD（Slide 25 原例），换回 87,500 × 120 = ¥10,500,000，减去还款 ¥10,040,000，盈利 ¥460,000。\n- 一旦融资货币日元升值至 ¥110/USD，87,500 USD 仅能换回 87,500 × 110 = ¥9,625,000，扣除应付日元本息 ¥10,040,000，**净亏损 ¥415,000**！\n\n【陷阱拆解】套息交易绝非“无风险套利”，高息差极易被融资货币的突然大幅升值瞬间吞噬。\n\n【再想一步】除了汇率风险外，Slide 28 还列出了套息交易的哪五大固有风险？",
+      "difficulty": "medium",
+      "tags": ["Carry Trade", "汇率风险"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §4"
+    },
+    {
+      "id": "ch02-006",
+      "chapter": "ch02",
+      "type": "multi",
+      "question": "2015 年 1 月 15 日瑞士央行（SNB）突然取消 EUR/CHF = 1.20 汇率下限，引发全球市场剧烈震荡。关于该案例的因果逻辑与后续影响，正确的有：",
+      "options": [
+        "由于欧央行（ECB）即将推行 QE 导致欧元走弱，SNB 维持 1.20 下限需无限印钞购买外汇，资产负债表膨胀至接近瑞士 GDP 的 80%",
+        "消息公布后 EUR/CHF 暴跌约 29%（瑞郎暴涨），迫使此前借入低息瑞郎做套息交易的投资者遭遇保证金追缴与踩踏平仓",
+        "部分高杠杆散户账户出现“负余额（Negative Balance）”穿仓，导致 Alpari UK 破产、FXCM 出现巨大资本缺口",
+        "该事件促使欧盟/英国监管收紧零售外汇杠杆上限（如 100x → 30x）并推动金融机构更加重视极端肥尾压力测试"
+      ],
+      "answer": [0, 1, 2, 3],
+      "hint": "逐条核对 Lecture 2 Slides 29–34：SNB 为何弃守？谁爆仓？监管和风险模型后来怎么改？",
+      "explanation": "【苏格拉底解析】\n四项全对！SNB 弃守 1.20 下限是量化风险管理中“拥挤交易（Crowded Trade）+ 机制突变（Regime Shift）+ 流动性枯竭”的教科书级黑天鹅案例：\n- 宏观诱因：ECB QE 预期迫使 SNB 无止境购汇印瑞郎，外储高达 GDP 的 80%；\n- 市场冲击：EUR/CHF 暴跌 29%、瑞股 SMI 跌 9.87%、止损单失效引发负余额穿仓与经纪商倒闭/被救助；\n- 监管与风控反思：收紧散户杠杆并强制负余额保护，机构不再迷信正态 VaR，转向加强极端尾部压力测试。\n\n【再想一步】为什么连挂了“止损单（Stop-loss order）”的交易员在这个事件中依然发生了巨额穿仓？",
+      "difficulty": "medium",
+      "tags": ["SNB瑞郎黑天鹅", "拥挤交易", "流动性风险"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §4"
+    },
+    {
+      "id": "ch02-007",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "一位同学说：“既然叫 Eurodollar（欧洲美元），那么交易双方必须都在欧洲境内完成这笔美元存贷款，且受欧洲央行直接监管。”这句话哪里错了？",
+      "options": [
+        "Eurodollar 必须在美国本土完成交割",
+        "Eurodollar 专指欧元区银行发行的欧元计价债券",
+        "Eurodollar 指在美国境外银行体系借贷的美元，交易地点不一定在欧洲，且不受发行国央行（美联储）的直接监管控制",
+        "Eurodollar 的期限必须在 10 年以上"
+      ],
+      "answer": [2],
+      "hint": "回想 Lecture 2 Slides 36 与 45 对 Eurocurrency / Eurodollar 的明确澄清。",
+      "explanation": "【苏格拉底解析】\nLecture 2 Slide 45 明确指出：“A dollar borrowed or lent outside the US is a Eurodollar (the transaction does not have to take place in Europe)”，例如在香港或新加坡银行体系借贷的美元同样是 Eurodollar，且不受美联储的直接监管控制（如存款准备金要求）。\n\n【再想一步】货币市场工具的期限一般有什么界定？（答案：通常 1 年及以下）",
+      "difficulty": "easy",
+      "tags": ["Eurodollar", "货币市场"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §5.1"
+    },
+    {
+      "id": "ch02-008",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "在美国货币市场中，以下关于 FOMC 公开市场操作（OMO）、联邦基金市场（Fed Funds）与贴现窗口（Discount Window）的说法，错误的是：",
+      "options": [
+        "FOMC 制定利率目标并向纽约联储下达指令执行日常公开市场操作",
+        "公开市场操作（OMO）主要通过回购协议（Repo）买卖国库券来调节银行体系流动性",
+        "联邦基金市场是银行之间互相拆借超额准备金以满足最低准备金要求的隔夜市场",
+        "贴现窗口是商业银行日常为了套利而随时向美联储无限量低息借钱的首选常规渠道"
+      ],
+      "answer": [3],
+      "hint": "Slide 39 最后一句话怎么形容贴现窗口的使用场景？（关键字：emergencies）",
+      "explanation": "【苏格拉底解析】\nLecture 2 Slides 38–39：\n- 选项 A、B、C 均正确；\n- 选项 D 错误：贴现窗口（Discount Window）是缺现金银行向美联储求助的最后贷款人通道，**通常仅在没有其他融资来源的紧急情况下（in emergencies）才使用**，而非日常套利渠道。\n\n【再想一步】美联储通过公开市场操作“买入”国库券是在向银行体系注入流动性还是抽紧流动性？（答案：买入国债 = 放出美元现金 = 注入流动性）",
+      "difficulty": "easy",
+      "tags": ["FOMC", "Fed Funds", "Discount Window"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §5.1"
+    },
+    {
+      "id": "ch02-009",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "某交易商买入一张面值为 USD 100,000、距离到期还有 40 天的美国国库券（T-bill），其贴现报价（Discount Rate）为 5.5%，按美国货币市场 Actual/360 惯例计算，该交易商今日实际支付的结算金额最接近：",
+      "options": [
+        "USD 99,397",
+        "USD 99,389",
+        "USD 94,500",
+        "USD 99,450"
+      ],
+      "answer": [1],
+      "hint": "使用 Slide 42 贴现公式：Face Value × [1 - Discount Rate × (Days / 360)]。",
+      "explanation": "【苏格拉底解析】\nLecture 2 Slide 42 原题：\n结算金额 = 100,000 × [1 - 0.055 × (40 / 360)] = 100,000 × (1 - 0.0061111) = 99,388.89 ≈ USD 99,389。\n\n【陷阱拆解】\n- 选项 A（99,397）是误用了 365 天做分母；\n- 选项 C（94,500）是忘记按 40/360 天数比例折算，直接扣掉了整年 5.5%。\n\n【再想一步】为什么 T-bill 的真实有效年化收益率总是高于它的贴现报价利率？（提示：贴现以面值 100 为分母，而收益率以实际支付本金 99.389 为分母）",
+      "difficulty": "easy",
+      "tags": ["T-bill", "贴现公式", "Actual/360"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §5.2"
+    },
+    {
+      "id": "ch02-010",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "关于商业票据（CP）与银行承兑汇票（BA），以下表述准确的是：",
+      "options": [
+        "CP 是企业发行的有实物商品抵押的长期债券，期限通常为 5 年以上",
+        "CP 是企业发行的无抵押短期票据，期限不超过 270 天（平均约 30 天），按贴现方式报价且收益高于国库券",
+        "BA 没有底层贸易背景，纯属银行无抵押信用借款",
+        "BA 不能在二级市场自由交易流通"
+      ],
+      "answer": [1],
+      "hint": "对照 Lecture 2 Slides 43–44：CP 有抵押吗？期限上限是多少天？BA 的抵押物是什么？",
+      "explanation": "【苏格拉底解析】\n- CP（Commercial Paper）是企业发行的**无抵押（unsecured）**短期票据，期限小于 **270 天**（平均约 30 天），贴现报价，因含企业信用风险故收益率高于 T-bill。\n- BA（Banker's Acceptances）是与真实商业贸易挂钩、由银行承兑担保的票据，底层贸易货物作为抵押品，且可以在二级市场自由交易。\n\n【再想一步】为什么美国 CP 的发行期限普遍卡在 270 天以内？（背景知识：美国《1933 年证券法》豁免期限不超过 270 天商业票据的繁琐 SEC 注册流程）",
+      "difficulty": "easy",
+      "tags": ["Commercial Paper", "Banker's Acceptance"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §5.2"
+    },
+    {
+      "id": "ch02-011",
+      "chapter": "ch02",
+      "type": "multi",
+      "question": "在基准利率改革中，美元 LIBOR 已被 SOFR 取代。关于 LIBOR 与 SOFR 的本质区别，下列描述正确的有：",
+      "options": [
+        "LIBOR 是基于主要银行报价提交（Submissions）而非实际成交的利率，反映 AA 级银行无抵押同业借款成本",
+        "美元 LIBOR 已于 2023 年 6 月底停止发布",
+        "SOFR 基于美国国债抵押的隔夜回购实际成交利率的成交量加权中位数计算，属于近无风险担保利率",
+        "SOFR 是由 18 家商业银行每天早晨主观报价加总平均形成的无抵押拆借利率"
+      ],
+      "answer": [0, 1, 2],
+      "hint": "SOFR 的全称是 Secured Overnight Financing Rate。注意 “Secured” 与 “actual transactions” 两个关键词，另外注意别和 18 家银行报价的 SHIBOR 搞混！",
+      "explanation": "【苏格拉底解析】\n- 选项 A、B、C 均符合 Lecture 2 Slides 46 & 48 内容。\n- 选项 D 错误：由 18 家商业银行报价形成无抵押拆借利率的是中国的 **SHIBOR**（Slide 54），而美国的 SOFR 是基于**国债抵押回购真实成交量加权中位数**（由纽约联储每日发布）。\n\n【再想一步】因为 SOFR 有国债抵押而 LIBOR 无抵押，两者之间通常存在怎样的利差关系？",
+      "difficulty": "medium",
+      "tags": ["LIBOR", "SOFR", "SHIBOR"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §5.3"
+    },
+    {
+      "id": "ch02-012",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "在标准回购协议（Classical Repo）与买断式回购（Sell/Buy-back）的对比中，如果回购存续期间质押债券恰好派发了一笔利息（Coupon），两种架构下的通常处理方式分别是：",
+      "options": [
+        "两者均由融出资金方（Repo buyer）永久截留该笔票息",
+        "在经典 Repo 中，该票息在支付日直接转付给原债券持有人（借钱方）；而在 Sell/Buy-back 中，该票息不单独转付（而是反映在远期买回价格调整中）",
+        "在经典 Repo 中不单独支付，而在 Sell/Buy-back 中必须当天现金转给原持有人",
+        "回购协议存续期间不允许任何附息债券作为抵押品"
+      ],
+      "answer": [1],
+      "hint": "对比 Lecture 2 Slide 50 与 Slide 53 的第三条要点！",
+      "explanation": "【苏格拉底解析】\nLecture 2 Slides 50 & 53 明确对照：\n- Classical Repo：期间债券产生利息支付时，在支付日转回给原所有人（the original owner）。\n- Sell/Buy-backs：结构上为“现货卖出 + 独立远期买回协议”，利率不显性列示，期间利息**不单独转付**（而是隐含抵扣在远期回购价中）。\n\n【再想一步】Repo 交易中的 Haircut 受哪些因素影响？（提示：Slide 52——抵押品质量/特性与借钱方信用资质）",
+      "difficulty": "medium",
+      "tags": ["Repo", "Sell/Buy-back", "Haircut"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §5.4"
+    },
+    {
+      "id": "ch02-013",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "中国银行间市场每日 9:30–11:30 a.m. 基于真实回购交易成交利率形成的重要定盘回购基准利率（Fixing Repo Rate）不包括：",
+      "options": [
+        "FR001（隔夜回购）",
+        "FR007（7 天回购）",
+        "FR014（14 天回购）",
+        "FR365（1 年期回购）"
+      ],
+      "answer": [3],
+      "hint": "回忆 Lecture 2 Slide 55 中 Fixing Repo Rate 涵盖的三个核心期限（以及 FDR 对应期限）。",
+      "explanation": "【苏格拉底解析】\nLecture 2 Slide 55 明确说明：中国银行间定盘回购利率基于 9:30–11:30 a.m. 回购交易，主要包括 **FR001（隔夜）**、**FR007（7 天）** 与 **FR014（14 天）**（以及存款类机构间的 FDR001/FDR007/FDR014），并不包含 FR365。\n\n【再想一步】SHIBOR 与 Fixing Repo Rate 最大的机制差异是什么？（提示：报价机制 vs 真实成交机制）",
+      "difficulty": "easy",
+      "tags": ["中国货币市场", "Fixing Repo"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §5.4"
+    },
+    {
+      "id": "ch02-014",
+      "chapter": "ch02",
+      "type": "single",
+      "question": "2008 年雷曼兄弟破产后，货币市场基金 Reserve Primary Fund 发生了标志性的“Breaking the Buck”事件。其核心触发机制与致命负反馈链条是：",
+      "options": [
+        "该基金持有 7.85 亿美元雷曼商业票据减记归零，触发机构投资者抢先按 $1 净值赎回 → 优质流动资产耗尽导致毒资产浓度飙升 → 被迫折价甩卖资产 → 净值跌破 $1 并冻结赎回",
+        "该基金重仓买入 30 年期美国国债，因美联储激进加息导致国债违约而跌破 $1",
+        "该基金因外汇套息交易中瑞郎升值 29% 导致保证金穿仓",
+        "该基金只是出现暂时账面浮亏，没有任何投资者提出赎回请求"
+      ],
+      "answer": [0],
+      "hint": "回忆 Lecture 2 Slides 58–59 的 5 阶段正反馈循环图：先动优势（First-mover advantage）如何恶化留守投资者处境？",
+      "explanation": "【苏格拉底解析】\nLecture 2 Slides 57–60 详细拆解了 2008 年货币基金挤兑潮：\n1. 雷曼（31:1 杠杆）破产使其发行的 7.85 亿美元 CP 价值归零；\n2. 先动机构按 $1 固定净值抢跑赎回（Phase 2），抽干高流动性资产，导致剩余资产中坏账占比急剧浓缩（Phase 3），迫使基金折价甩卖资产（Phase 4），最终净值跌破 $1（Breaking the Buck）并冻结赎回（Phase 5）；\n3. 进而引发超 4,980 亿美元资金从 Prime MMF 逃向政府货币基金，商业票据市场冻结。\n\n【再想一步】为什么固定净值（Stable $1 NAV）机制在危机中会放大挤兑的“先动优势”？",
+      "difficulty": "medium",
+      "tags": ["Breaking the Buck", "MMF挤兑", "雷曼兄弟"],
+      "source": "notes/02-market-dynamics-fx-and-money-market.md §6"
+    }
+  ]
+}

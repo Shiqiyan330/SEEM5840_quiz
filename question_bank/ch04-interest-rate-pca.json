@@ -1,0 +1,304 @@
+{
+  "chapters": [
+    {
+      "id": "ch04",
+      "title": "04. 利率风险、久期凸性与 PCA"
+    }
+  ],
+  "coverage": [
+    "即期利率（Spot）、平价收益率（Par Yield）与远期利率（Forward Rate）推导",
+    "债券五大市场定律、Macaulay/Modified Duration、PVBP 与久期极限性质",
+    "久期免疫策略（Immunization）与二阶凸性（Convexity）修正",
+    "剥息法（Bootstrapping）与三大曲线插值方法比较",
+    "收益率曲线形态、Roll-down 策略、Flattener vs Steepener 利差交易",
+    "关键利率对冲（Key Rates）与主成分分析（PCA）三因子归因"
+  ],
+  "questions": [
+    {
+      "id": "ch04-001",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "市场上存在两只面值均为 USD 100、10 年后到期的附息国债：Bond A 票息率 10%、现价 USD 98.72；Bond B 票息率 8%、现价 USD 85.89。若通过构造“买入 1 份 Bond B + 卖出 0.8 份 Bond A”的合成零息组合，推算出的 10 年期年复利即期利率（Spot Rate）最接近：",
+      "options": [
+        "8.0%",
+        "10.0%",
+        "11.2%",
+        "12.8%"
+      ],
+      "answer": [2],
+      "hint": "先算合成零息组合的当前价格（85.89 - 0.8 × 98.72），以及 10 年后到期的净本金（100 - 0.8 × 100 = 20），然后解 (1+r)^10 × 现价 = 20。",
+      "explanation": "【苏格拉底解析】\nLecture 4 Slide 9 原题：\n1. 票息恰好全部对消：1 × 8 - 0.8 × 10 = 0。\n2. 第 10 年末到期净本金 = 100 - 0.8 × 100 = 20。\n3. 当前组合净成本 = 85.89 - 0.8 × 98.72 = 6.914。\n4. 解 (1 + r)^10 × 6.914 = 20 $\\implies$ r = (20 / 6.914)^{0.1} - 1 = 11.21% ≈ 11.2%。\n\n【再想一步】用类似“剥离票息”的思路，如果已知 0.5y 零息利率和 1y 附息债价格，我们可以怎样求解 1y 零息利率？（答案：Bootstrapping 剥息法）",
+      "difficulty": "medium",
+      "tags": ["Spot Rate", "合成零息债"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §1.2"
+    },
+    {
+      "id": "ch04-002",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "已知当前 2 年期连续复利即期利率 s₂ = 5.0%，4 年期连续复利即期利率 s₄ = 6.0%。根据无套利原则，隐含的第 2 年末至第 4 年末（2Y–4Y）连续复利远期利率 f₂,₄ 为：",
+      "options": [
+        "5.5%",
+        "6.5%",
+        "7.0%",
+        "8.0%"
+      ],
+      "answer": [2],
+      "hint": "套用 Lecture 4 Slide 13 连续复利远期利率公式：f = (s₂t₂ - s₁t₁) / (t₂ - t₁)。",
+      "explanation": "【苏格拉底解析】\n由无套利等式 e^{s₄ × 4} = e^{s₂ × 2} × e^{f₂,₄ × (4 - 2)}：\nf₂,₄ = (6.0% × 4 - 5.0% × 2) / (4 - 2) = (24% - 10%) / 2 = 7.0%。\n\n【陷阱拆解】不能直接把 5.0% 和 6.0% 取算术平均 5.5%！当收益率曲线向上倾斜时，远期利率必定**高于**对应长端即期利率（7.0% > 6.0%）。\n\n【再想一步】若收益率曲线向下倾斜（倒挂），远期利率与长端即期利率谁高谁低？",
+      "difficulty": "easy",
+      "tags": ["远期利率", "连续复利"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §1.2"
+    },
+    {
+      "id": "ch04-003",
+      "chapter": "ch04",
+      "type": "multi",
+      "question": "关于债券价格与收益率关系及久期的性质（Lecture 4 Slides 16–25），下列说法正确的有：",
+      "options": [
+        "在相同期限和相同收益率下，票息率越低的债券对市场利率变动的百分比价格敏感性越高，零息债券最敏感",
+        "不含嵌入式期权的普通附息债券价格-收益率曲线呈凸形（正凸性），收益率大幅下降时的涨幅大于收益率等幅上升时的跌幅",
+        "对于任何债券，随着到期期限趋于无穷大，其麦考利久期都会趋于无穷大",
+        "对于折价交易的债券（票息率低于市场收益率），其久期会先随到期期限延长而增加至某极大值，随后再回落收敛至极限 (1 + y/n)/y"
+      ],
+      "answer": [0, 1, 3],
+      "hint": "重点核对 Slide 24 表格与 Slide 25 第 2、4 条性质：当到期期限为 Infinity 时，各种票息的债券久期都收敛到了 20.500 还是无穷大？",
+      "explanation": "【苏格拉底解析】\n- 选项 A、B 正确（债券五大定律第 4、5 条）。\n- 选项 C 错误、选项 D 正确：Slide 25 明确指出，当到期期限 T → ∞ 时，久期并不会趋于无穷，而是收敛到与票息率无关的有限极限 (1 + y/n)/y（例如半年付息 n=2、y=5% 时极限为 1.025/0.05 = 20.5 年）；而且对于票息率低于收益率的折价债，久期会先升至大于 20.5 的峰值（如 Slide 24 中 1% 票息 50 年期达 26.666），随后再向 20.500 回落！\n\n【再想一步】如果收益率是连续复利计息（n → ∞），永续债久期的极限 (1 + y/n)/y 会化简成什么？（答案：1/y！）",
+      "difficulty": "hard",
+      "tags": ["债券市场定律", "久期性质", "永续债极限"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §2.2"
+    },
+    {
+      "id": "ch04-004",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "一个债券组合由四只债券构成：Bond A 市值 1,000 万（修正久期 4）、Bond B 市值 4,000 万（修正久期 7）、Bond C 市值 3,000 万（修正久期 6）、Bond D 市值 2,000 万（修正久期 2）。若所有收益率同时上升 100 个基点（+1%），该组合总市值大约变化多少？",
+      "options": [
+        "上升约 5.4%",
+        "下降约 5.4%",
+        "下降约 4.75%",
+        "下降约 54%"
+      ],
+      "answer": [1],
+      "hint": "先用市值权重（0.1, 0.4, 0.3, 0.2）求组合加权平均修正久期，再注意收益率“上升”时债券价格怎么变。",
+      "explanation": "【苏格拉底解析】\nLecture 4 Slide 26 原题：\n1. 总市值 = 1,000 + 4,000 + 3,000 + 2,000 = 10,000 万（1 亿）。\n2. 组合修正久期 = 0.1×4 + 0.4×7 + 0.3×6 + 0.2×2 = 0.4 + 2.8 + 1.8 + 0.4 = 5.4。\n3. 收益率上升 100bp（Δy = +0.01），组合价值近似变化 -5.4 × 0.01 = -5.4%（下降约 5.4%）。\n\n【再想一步】这四只债券合并后的总体 PVBP 是多少？（提示：5.4 × 100,000,000 × 0.0001 = 54,000）",
+      "difficulty": "easy",
+      "tags": ["组合久期", "PVBP"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §2.1"
+    },
+    {
+      "id": "ch04-005",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "A 公司在 10 年后有一笔 100 万美元的刚性现金负债（当前 9% 半年复利折现现值为 USD 414,643）。现有三只可用债券：Bond 1（久期 11.44）、Bond 2（久期 6.54）、Bond 3（久期 9.61）。为什么不能仅用 Bond 2 和 Bond 3 构建久期免疫（Immunization）组合？",
+      "options": [
+        "因为 Bond 2 和 Bond 3 的票息率太高，不能用来免疫",
+        "因为 Bond 2 和 Bond 3 的久期（6.54 和 9.61）均短于目标负债久期 10 年，任何正权重组合的久期都在 6.54 到 9.61 之间，无法达到 10 年",
+        "因为免疫策略要求组合久期必须大于负债久期至少 2 年",
+        "因为 Bond 3 平价交易，价格恰好为 100.00，无法计算 PVBP"
+      ],
+      "answer": [1],
+      "hint": "组合久期是各成分久期的加权平均！不许做空的前提下，两个小于 10 的数的正加权平均有可能等于 10 吗？",
+      "explanation": "【苏格拉底解析】\nLecture 4 Slide 28 原文说明：“Since Bonds 2 and 3 have durations shorter than 10 years, it is not possible to attain a portfolio with duration 10 years using these two bonds.” 因此必须纳入久期大于 10 年的 Bond 1（11.44 年）与 Bond 2（或 Bond 3）搭配，解出 V₁ = 292,788.64 与 V₂ = 121,854.23。\n\n【再想一步】在利率突然大幅上升或下降后，为了持续保持免疫效果，组合经理需要重新平衡吗？为什么？（提示：随着时间流逝和利率变化，资产与负债的久期会逐渐脱节）",
+      "difficulty": "medium",
+      "tags": ["免疫策略", "组合久期"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §2.3"
+    },
+    {
+      "id": "ch04-006",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "某只债券当前修正久期为 6，凸性（Convexity）为 45，现价为 USD 100。如果收益率瞬间平行下跌 200 个基点（Δy = -0.02），利用含凸性的二阶泰勒近似估算，债券价格大约变化多少？",
+      "options": [
+        "上涨 +12.0%",
+        "上涨 +12.9%",
+        "上涨 +11.1%",
+        "下跌 -11.1%"
+      ],
+      "answer": [1],
+      "hint": "代入 ΔB/B ≈ -D_mod × Δy + ½ × C × (Δy)²，注意凸性项无论 Δy 为正还是为负，(+½ C (Δy)²) 总是正的还是负的？",
+      "explanation": "【苏格拉底解析】\n- 一阶久期项：-6 × (-0.02) = +0.12（+12.0%）。\n- 二阶凸性项：+½ × 45 × (-0.02)² = 22.5 × 0.0004 = +0.009（+0.9%）。\n- 合计涨幅 = +12.0% + 0.9% = +12.9%。\n\n【陷阱拆解】切勿因为 Δy 是负数就把凸性项也减掉（算出 11.1%）！正凸性永远是债券多头的朋友——涨时助涨，跌时缓冲。\n\n【再想一步】为什么说“传统久期 + 凸性”仍不足以完全管理复杂债券组合的利率风险？（提示：它们均假设收益率曲线平行移动）",
+      "difficulty": "medium",
+      "tags": ["凸性", "二阶近似"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §2.4"
+    },
+    {
+      "id": "ch04-007",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "在构建连续零息收益率曲线的三种常见插值方法中，哪一种方法会导致“隐含远期利率曲线”呈现阶梯函数（Step Function）形状？",
+      "options": [
+        "简单线性插值（Simple Linear Interpolation）",
+        "分段常远期插值（Flat Forwards）",
+        "分段二次平滑远期（Smooth Forwards）",
+        "主成分分析插值（PCA）"
+      ],
+      "answer": [1],
+      "hint": "哪种方法直接假设相邻两个到期日之间的瞬时远期利率是一个常数？",
+      "explanation": "【苏格拉底解析】\nLecture 4 Slides 37–41：\n- Simple Linear Interpolation 直接把零息率连成折线，导致隐含远期曲线在节点处出现剧烈折断与锯齿；\n- Flat Forwards 假设相邻节点间瞬时远期利率为常数，因此隐含远期曲线呈阶梯函数（Step function，Slide 40）；\n- Smooth Forwards 使用分段二次函数消除跳跃，但维护复杂且使曲线局部人工依赖于远端曲线段。\n\n【再想一步】为什么衍生品定价台通常更关心“隐含远期利率是否合理平滑”，而不仅仅看零息利率本身好看与否？",
+      "difficulty": "medium",
+      "tags": ["曲线插值", "Flat Forwards"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §3"
+    },
+    {
+      "id": "ch04-008",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "假设 1 年至 5 年期、年付息 5% 的债券市价分别为：1Y: 101.29、2Y: 101.75、3Y: 101.18、4Y: 100.46、5Y: 97.69（对应 1Y 即期利率 3.6%）。如果预期收益率曲线向上倾斜且未来 1 年保持不变，采用“骑乘收益率曲线（Roll-down）”买入 5 年期债并在 1 年后卖出，1 年总收益率是多少？",
+      "options": [
+        "3.60%",
+        "5.50%",
+        "7.96%",
+        "2.84%"
+      ],
+      "answer": [2],
+      "hint": "t=0 花 97.69 买入 5 年期债；1 年后拿到 5 元票息，且债券变成了 4 年期债（按不变曲线以 100.46 卖出）。算总回报率！",
+      "explanation": "【苏格拉底解析】\nLecture 4 Slide 45 原题：\n总收回现金 = 4 年期债卖出价 100.46 + 1 年期票息 5 = 105.46。\n总回报率 = (105.46 / 97.69) - 1 = 7.9537% ≈ 7.96%（Slide 原文保留 7.96%），远高于直接买 1 年期债的 3.6%。\n\n【再想一步】一旦未来一年内收益率曲线突然大幅上移，这种 Roll-down 策略会出现什么风险？",
+      "difficulty": "easy",
+      "tags": ["Roll-down", "骑乘收益率曲线"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §4.2"
+    },
+    {
+      "id": "ch04-009",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "一名固定收益交易员预期未来“10 年期美国国债收益率 - 2 年期美国国债收益率”的利差将会收窄（即曲线趋平 Flattener）。为了构造 PVBP 中性（防平行移动）的 Flattener 利差交易，他应该：",
+      "options": [
+        "做多（Long）2 年期短端债券，同时做空（Short）等 PVBP 规模的 10 年期长端债券",
+        "做空（Short）2 年期短端债券，同时做多（Long）等 PVBP 规模的 10 年期长端债券",
+        "同时做多 2 年期和 10 年期债券",
+        "做多与 10 年期名义本金 1:1 相等的 2 年期债券并做空 10 年期债券"
+      ],
+      "answer": [1],
+      "hint": "先记住口诀：Flattener = SELL Spread（Short Front, Long Back）。或推一下：若长端利率相对短端下跌（10y - 2y 缩小），哪一端债券价格会相对上涨？",
+      "explanation": "【苏格拉底解析】\nLecture 4 Slides 46–47：\n- Flattener（做平 / Sell Spread）：**Short Front Leg（2Y）+ Long Back Leg（10Y）**。因为当曲线变平（10Y-2Y 收窄，如 10Y 利率下降或涨得更少）时，做多长端债获利更多。\n- 注意必须按 **PVBP 中性**配比两腿名义本金（Slide 47 中做空约 401 万 2Y 零息债对冲做多 100 万 10Y 零息债），否则无法免疫平行移动。\n\n【再想一步】如果曲线意外变陡（Steepen，如 10Y-2Y 从 20bp 扩大到 25bp），Flattener 组合会赚钱还是亏钱？（答案：亏钱，见 Slide 47 `-3,742`）",
+      "difficulty": "medium",
+      "tags": ["Flattener", "Steepener", "Spread Trade"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §4.3"
+    },
+    {
+      "id": "ch04-010",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "在主成分分析（PCA）应用于美元互换利率曲线（USD Swap Rate，1Y–30Y）的课堂实证结果中，前三个主成分合计解释了约 99% 的总方差。这三个正交主成分各自对应的经济学含义依次是：",
+      "options": [
+        "PC1: 曲率（Curvature）；PC2: 水平（Level）；PC3: 斜率（Slope）",
+        "PC1: 水平移动（Level，~90.9%）；PC2: 斜率变动（Slope，~6.7%）；PC3: 曲率/蝶式弯曲（Curvature，~1.3%）",
+        "PC1: 信用利差；PC2: 汇率变动；PC3: 商品价格",
+        "PC1、PC2、PC3 各解释正好 33% 的方差"
+      ],
+      "answer": [1],
+      "hint": "观察 Slide 55–57 的 Factor Loadings：PC1 所有期限载荷都是正数（约 0.22–0.40）；PC2 短端负、长端正；PC3 两端正、中间 5Y 负。",
+      "explanation": "【苏格拉底解析】\nLecture 4 Slides 55–57：\n- PC1 载荷全为正且接近，代表收益率曲线整体上下移动（Level / 近似平行移动），方差占比 17.55² / ΣSD² = 90.9%；\n- PC2 短端为负（-0.501）、长端为正（+0.554），代表陡峭/平坦化（Slope），占比 6.7%；\n- PC3 两端正（+0.627 / +0.575）、中段 5Y 负（-0.355），代表曲率/蝶式弯曲（Curvature），占比 1.3%。\n\n【再想一步】既然 PC1、PC2、PC3 是矩阵特征向量分解得到的，它们彼此之间的相关系数是多少？（答案：0，彼此正交不相关！）",
+      "difficulty": "easy",
+      "tags": ["PCA", "Level/Slope/Curvature"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §5.2"
+    },
+    {
+      "id": "ch04-011",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "在 Lecture 4 Slide 60 案例中，某债券组合在 3Y、4Y、5Y、7Y、10Y 期限上的 PVBP（$million）分别为 +10, +4, -8, -7, +2。直接把各期限敞口相加得总风险为 +1 million，看似风险极小；但投影到 PCA 因子后，PC1 Delta ≈ +0.05，而 PC2 Delta 却高达 -3.88。这揭示了什么风险管理盲区？",
+      "options": [
+        "组合完全没有任何风险，因为直接相加接近 0 且 PC1 Delta 接近 0",
+        "简单的总久期加总（及单因子水平模型）掩盖了巨大的曲线斜率/非平行扭曲风险（PC2），一旦短端与长端利率反向变动，组合将承受重创",
+        "该组合最大的风险来源是平行移动风险",
+        "PCA 计算结果本身说明该组合只能用来做股票对冲"
+      ],
+      "answer": [1],
+      "hint": "观察敞口符号：短端（3Y、4Y）是正 PVBP（+14），中长端（5Y、7Y）是负 PVBP（-15）。如果收益率曲线变陡或变平，两头是互相抵消还是同向亏损？",
+      "explanation": "【苏格拉底解析】\nSlide 60 实例生动说明：组合把平行移动风险（PC1 Delta = 0.05）对冲得几乎为零，看似安全；但因短端做多、中长端做空，在斜率因子 PC2 上形成了 -3.88 的巨额敞口——典型的“久期中性但极度暴露于曲线斜率扭曲（Steepening/Flattening）风险”。\n\n【再想一步】如果仅用一只 10 年期国债去对冲整个组合，能同时消掉 PC1、PC2 和 PC3 三个主成分风险吗？（提示：3 个约束需要 3 个关键期限工具！）",
+      "difficulty": "medium",
+      "tags": ["PCA风险归因", "PC2斜率风险"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §5.3"
+    },
+    {
+      "id": "ch04-012",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "已知 PCA 主成分载荷表格（Slide 55–56）中，PC1 对 2-year 互换利率的载荷为 0.331，且 PC1 因子得分的日标准差为 17.55（单位：bps）。当第一主成分发生 +1 个标准差的变动时，2-year 互换利率变动多少个基点（bps）？",
+      "options": [
+        "0.331 bps",
+        "3.78 bps",
+        "5.81 bps",
+        "17.55 bps"
+      ],
+      "answer": [2],
+      "hint": "核对 Lecture 4 Slide 56 第 2 点的计算公式：因子载荷 × 因子标准差。",
+      "explanation": "【苏格拉底解析】\nLecture 4 Slide 56 原文：“If first component moves by 1 standard deviation, it means 1 year moves by 0.216 × 17.55 = 3.78 bps, 2 year moves 0.331 × 17.55 = 5.81 bps.”\n\n【再想一步】如果 PC1 和 PC2 各自同时发生 1 个标准差的正向变动，为什么求总利率变动方差时可以直接把两个因子贡献的平方相加？（答案：主成分正交不相关）",
+      "difficulty": "easy",
+      "tags": ["PCA", "因子载荷计算"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §5.2"
+    },
+    {
+      "id": "ch04-013",
+      "chapter": "ch04",
+      "type": "multi",
+      "question": "【不定项辨析】在固定收益风险管理中，关于“收益率曲线形态”与“关键利率对冲（Key Rates Hedging）”，下列说法正确的有：",
+      "options": [
+        "当长端收益率低于短端收益率时形成倒挂曲线（Inverted Yield Curve），通常预示经济状况可能恶化",
+        "关键利率对冲利用少数几种最具流动性的关键期限工具（如 2Y, 5Y, 7Y, 10Y），比对每期现金流一一精确匹配的对冲成本低得多",
+        "在关键利率偏移假设下，各非关键期限利率的变动被近似看作相邻关键利率三角帽形（tent-shaped）线性插值的组合",
+        "使用到期收益率（YTM）为债券所有现金流折现时，隐含假设了未来全部期间票息都能按同一个 YTM 利率再投资"
+      ],
+      "answer": [0, 1, 2, 3],
+      "hint": "逐条核对 Slides 6, 43, 48, 49 的原话。",
+      "explanation": "【苏格拉底解析】\n四项全对！\n- A：倒挂曲线（Slide 43）往往预示经济前景趋弱/衰退。\n- B、C：Key Rates Hedging（Slides 48–49）用高流动性关键期限 PVBP 对冲曲线非平行变动风险，降低现金流逐期复制的交易成本。\n- D：YTM 的隐含陷阱（Slide 6）：假设全部期间票息以恒定 YTM 再投资。\n\n【再想一步】为什么 Slide 49 画出相邻关键利率偏移之和恰好在各处都等于 1？（提示：保证全部关键利率同时上移 1bp 就等价于整个收益率曲线平行上移 1bp！）",
+      "difficulty": "medium",
+      "tags": ["收益率曲线形态", "Key Rates", "YTM"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §1.1, §4.1, §4.4"
+    },
+    {
+      "id": "ch04-014",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "在 Slide 10“平价收益率（Par Yield）”例子中，已知 0.5Y、1.0Y、1.5Y、2.0Y 的连续复利即期利率分别为 5.0%、5.8%、6.4%、6.8%。这里“2 年期半年付息平价收益率为 6.87%”的精确金融含义是：",
+      "options": [
+        "2 年期零息债券的收益率是 6.87%",
+        "用上述即期利率曲线折现，当 2 年期半年付息债券的年票面利率恰好为 6.87% 时，该债券的理论价格恰好等于其面值 100",
+        "6.87% 是前四个即期利率的简单算术平均数",
+        "如果把该债券的票面利率定为 6.87%，2 年后投资者的现金流现值等于 0"
+      ],
+      "answer": [1],
+      "hint": "看 Slide 10 的定义：Par yield is the coupon rate that causes the bond price to equal...",
+      "explanation": "【苏格拉底解析】\nPar Yield（平价收益率）是指使给定到期期限的附息债券理论现值恰好等于其面值（Par / Face value = 100）的票面利率（Coupon rate）。在本例中即满足 (c/2)(e^{-0.05×0.5} + e^{-0.058×1} + e^{-0.064×1.5} + e^{-0.068×2}) + 100 e^{-0.068×2} = 100 的解 c = 6.87%。\n\n【再想一步】注意 6.87% 对应的计息频率是半年复利，而 6.8% 是连续复利——若把 6.8% 连续复利换算成半年复利（2(e^{0.034}-1)=6.917%），两者差距就不大了！",
+      "difficulty": "medium",
+      "tags": ["Par Yield", "收益率概念"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §1.2"
+    },
+    {
+      "id": "ch04-015",
+      "chapter": "ch04",
+      "type": "tf",
+      "question": "判断：在 Lecture 4 实践检验（Slide 63）中，通常应当直接用“收益率水平（Yield Curve Levels）”而不是“收益率变动（Yield Curve Changes）”来计算 PCA 主成分，以便更准确地预测每日价格波动风险。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": [1],
+      "hint": "对利率水平直接做 PCA（非平稳序列）与对每日利率变动 Δy 做 PCA，哪个才对应资产收益与风险方差？",
+      "explanation": "【苏格拉底解析】\n错误！风险管理衡量的是市场因子变动（Δy）引起的组合 PnL 波动，而且利率水平序列通常高度非平稳；在实务（如 Assignment 2 Q13、Slide 56 bps 变动分析）中，PCA 都是针对**收益率变动（Yield Changes）**的协方差矩阵进行的。\n\n【再想一步】除了水平 vs 变动外，Slide 63 还提出了哪些需要警惕的 PCA 实务问题？（提示：样本期时变性、数据频率敏感性、不同曲线品种间的一致性）",
+      "difficulty": "medium",
+      "tags": ["PCA实务", "收益率变动"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §5.3"
+    },
+    {
+      "id": "ch04-016",
+      "chapter": "ch04",
+      "type": "single",
+      "question": "在 Slide 62 的 PCA 独立交易三组合示例中，组合 1、2、3 在 2Y / 10Y / 30Y 期限上的 Delta 分别为：组合 1 (1.1, 2.1, -0.5)；组合 2 (1.3, -1.0, -0.2)；组合 3 (0.6, -2.0, 1.8)。这三个组合各自对应哪类结构交易？",
+      "options": [
+        "组合 1 为蝶式交易（Butterfly），组合 2 为水平交易（Level），组合 3 为曲线变平交易（Flattening）",
+        "组合 1 为水平交易（Level），组合 2 为曲线变平交易（Flattening），组合 3 为蝶式交易（Butterfly）",
+        "三个组合均为平行移动交易",
+        "组合 3 是纯短端货币市场交易"
+      ],
+      "answer": [1],
+      "hint": "核对 Slide 62 下方黑字结论，并观察各组合 2Y / 10Y / 30Y 的符号特征（“两端正、中间负”叫什么交易？）。",
+      "explanation": "【苏格拉底解析】\nLecture 4 Slide 62 原文：“Portfolio 1 is a level trade, portfolio 2 is a curve flattening trade, portfolio 3 is a butterfly trade.” 注意组合 3 在 2Y（+0.6）和 30Y（+1.8）两端为正、中段 10Y（-2.0）为负，典型对应曲率/蝶式交易。\n\n【再想一步】用 2Y、10Y、30Y 这三个高流动性点构造独立交易，如何实现与 PCA 前三个因子相对应？",
+      "difficulty": "easy",
+      "tags": ["PCA应用", "Butterfly"],
+      "source": "notes/04-interest-rate-risk-and-pca.md §5.3"
+    }
+  ]
+}

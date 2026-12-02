@@ -1,0 +1,268 @@
+{
+  "chapters": [
+    {
+      "id": "ch05",
+      "title": "05. 利率互换、货币互换与 CDS"
+    }
+  ],
+  "coverage": [
+    "Plain Vanilla 利率互换现金流结构与负债/资产转换",
+    "做市商报价（Bid/Offer/Swap Rate）、Day Count 与 ISDA / CCP",
+    "比较优势理论（AAACorp vs BBBCorp）及三大现实批评",
+    "IRS 估值（FRA 组合 + OIS 折现）与 LIBOR 远期利率剥离（Bootstrapping）",
+    "货币互换本金交换、税收比较优势与两种等价估值法（远期汇率 vs 两只债券之差）",
+    "双边信用风险净额结算、CDS 基础与奇异互换变体"
+  ],
+  "questions": [
+    {
+      "id": "ch05-001",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "2016 年 3 月 8 日 Apple 签发名义本金 USD 100M 的 3 年期普通利率互换：每半年支付固定年利率 3%（每期 1.50M）、收取 6 个月 LIBOR。已知 2016/03/08 当天 6 个月 LIBOR 为 2.2%，2016/09/08 当天 6 个月 LIBOR 升至 2.8%。请问在 2016/09/08 这一期交割时，Apple 收到的净现金流是多少（不计天数惯例）？",
+      "options": [
+        "+0.10 M USD（+1.40 - 1.50 = -0.10M）",
+        "-0.40 M USD（+1.10 - 1.50 = -0.40M）",
+        "+0.40 M USD",
+        "0 M USD"
+      ],
+      "answer": [1],
+      "hint": "核对 Hull Ch. 7 Table 7.1（Slide 4）的斜箭头规则：9 月 8 日结算的浮动利息是按 3 月 8 日的 LIBOR 定盘，还是按 9 月 8 日当天的 LIBOR 定盘？",
+      "explanation": "【苏格拉底解析】\n普通利率互换采用“期初定息、期末交割（in advance, settled in arrears）”惯例。2016/09/08 的浮动现金流由半年前（2016/03/08）观察到的 2.2% LIBOR 决定：+0.5 × 2.2% × 100M = +1.10M；减去固定端支付 -1.50M，净现金流为 -0.40M USD。\n\n【陷阱拆解】若误用 9 月 8 日当天的 2.8% 来算 9 月 8 日的现金流，会得出 -0.10M——而 2.8% 决定的实际上是下一期（2017/03/08）的浮动支付！\n\n【再想一步】如果某份互换故意把浮动定盘改在“交割日当期确定”，它在 Slide 37 中被称为什么互换？（答案：LIBOR-in-arrears swap）",
+      "difficulty": "easy",
+      "tags": ["Plain Vanilla IRS", "现金流定盘"],
+      "source": "notes/05-swaps.md §1"
+    },
+    {
+      "id": "ch05-002",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "Intel 公司拥有一项以浮动利率 LIBOR - 0.2% 计息的投资资产。它通过与花旗（Citi）签订利率互换，约定收取固定利率 2.97% 并向花旗支付 LIBOR（Figure 7.6）。叠加互换后，Intel 在这项投资上获得的净固定收益率是多少？",
+      "options": [
+        "3.17%",
+        "2.97%",
+        "2.77%",
+        "LIBOR + 2.77%"
+      ],
+      "answer": [2],
+      "hint": "把所有现金流加起来：收 (LIBOR - 0.2%) + 收 2.97% - 付 LIBOR = ？",
+      "explanation": "【苏格拉底解析】\nHull Ch. 7 Figure 7.6（Slide 11）：\nIntel 净流入 = (LIBOR - 0.2%) + 2.97% - LIBOR = 2.77%（成功将一项浮动资产转化为 2.77% 的固定收益资产）。\n\n【再想一步】反过来，如果 Apple 向 Citi 付 3.0% 收 LIBOR，Citi 再向 Intel 付 2.97% 收 LIBOR，做市商 Citi 中间赚走了多少利差？（答案：3.00% - 2.97% = 0.03% = 3bp）",
+      "difficulty": "easy",
+      "tags": ["资产转换", "IRS应用"],
+      "source": "notes/05-swaps.md §1"
+    },
+    {
+      "id": "ch05-003",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "在利率互换的比较优势例子中（Table 7.4）：AAACorp 固定成本 4.00%、浮动成本 LIBOR - 0.1%；BBBCorp 固定成本 5.20%、浮动成本 LIBOR + 0.6%。AAACorp 想借浮动，BBBCorp 想借固定。不考虑金融中介时，两人通过互换最多能共同节省的总利差空间（Total Gain）是多少？",
+      "options": [
+        "1.20%",
+        "0.70%",
+        "0.50%",
+        "1.90%"
+      ],
+      "answer": [2],
+      "hint": "先算固定市场利差（5.20% - 4.00%）和浮动市场利差（(LIBOR+0.6%) - (LIBOR-0.1%)），总套利空间等于两者之差 |a - b|。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 7 Slides 15–16：\n- 固定利率端差额 a = 5.20% - 4.00% = 1.20%；\n- 浮动利率端差额 b = 0.6% - (-0.1%) = 0.70%；\n- 互换可创造的总潜在节省 = 1.20% - 0.70% = 0.50%（50bp）。若经由收取 4bp 费用的金融机构中介（Figure 7.7），双方各自还能分得 (50 - 4)/2 = 23bp。\n\n【再想一步】在这个方案里，究竟应该由谁去借固定利率、谁去借浮动利率？（答案：AAA 借固定 4.0%，BBB 借浮动 LIBOR+0.6%）",
+      "difficulty": "medium",
+      "tags": ["比较优势", "IRS"],
+      "source": "notes/05-swaps.md §2.1"
+    },
+    {
+      "id": "ch05-004",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "学者和实务界对“利率互换比较优势理论”提出了根本性质疑（Slide 18）。核心批评逻辑是：",
+      "options": [
+        "因为 AAA 公司的信用评级太高，法律禁止它发行固定利率债券",
+        "4.0% 和 5.2% 是锁定 5 年的固定利率，而 LIBOR - 0.1% 与 LIBOR + 0.6% 是每 6 个月滚动重定价的短期浮动利率，BBB 未来续借时其信用利差（+0.6%）可能大幅恶化甚至无法续借",
+        "因为互换交易必须强制交换名义本金，导致比较优势被本金汇率波动抵消",
+        "因为做市商的 Bid-Offer 点差永远大于 1%"
+      ],
+      "answer": [1],
+      "hint": "对比 5 年期固定债务和每半年滚动续借的短期浮动债务：未来 4.5 年间，BBB 公司的信用利差保证永远都是 +0.6% 吗？",
+      "explanation": "【苏格拉底解析】\nHull Ch. 7 Slide 18 原文列出三大批评要点：\n1. 固定利率 4.0% 与 5.2% 是 5 年期锁定利率；\n2. 浮动利率 LIBOR-0.1% 与 LIBOR+0.6% 只是 6 个月期利率；\n3. BBBCorp 实际最终付出的综合固定成本取决于未来每次借新还旧时的信用利差，若公司评级下调，浮动加点可能从 +0.6% 飙升至 +2.0% 以上。\n\n【再想一步】如果换作**货币互换**中的比较优势（Slide 28 GE vs Qantas），为什么即使没有期限错配，比较优势仍可能是真实存在的？（答案：跨国税收制度差异）",
+      "difficulty": "medium",
+      "tags": ["比较优势批评", "信用利差风险"],
+      "source": "notes/05-swaps.md §2.2"
+    },
+    {
+      "id": "ch05-005",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "在后金融危机时代的利率互换估值（如 Hull Example 7.1）中，对估值步骤的正确描述是：",
+      "options": [
+        "假设未来 LIBOR 等于远期 LIBOR，用 OIS（隔夜指数互换）零息利率对各期互换净现金流进行折现",
+        "直接用 10 年期国债到期收益率对所有期间现金流统一折现",
+        "无论存续期过了多久，利率互换的市场价值永远恒等于零",
+        "只能用即期 LIBOR 乘以名义本金，不能使用远期 LIBOR"
+      ],
+      "answer": [0],
+      "hint": "核对 Hull Ch. 7 Slide 19“Valuation of an Interest Rate Swap”的三步估值流程！",
+      "explanation": "【苏格拉底解析】\nHull Ch. 7 Slide 19 明确三步：\n1. 计算 LIBOR 远期利率；\n2. 假设远期利率实现，算出各期互换现金流（把互换拆解成 FRA 组合）；\n3. 用 **OIS 零息利率**（无风险近端基准折现率）对净现金流折现求和。\n（初始签发时互换价值接近 0，但随着市场利率变动，存续期间价值会变为正或负。）\n\n【再想一步】为什么要区分“用 LIBOR 远期算现金流”和“用 OIS 利率折现”，而不是统一用 LIBOR 折现？（背景：有抵押/CCP 互换融资成本接近隔夜 OIS，而 LIBOR 含银行信用风险）",
+      "difficulty": "medium",
+      "tags": ["IRS估值", "OIS折现", "FRA"],
+      "source": "notes/05-swaps.md §3"
+    },
+    {
+      "id": "ch05-006",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "一份剩余期限 15 个月的利率互换，付固定 3%（每半年 1.50M）、收 6m LIBOR，名义本金 100M。已知 3 个月（0.25y）、9 个月（0.75y）、15 个月（1.25y）交割的各期净现金流依次为 -0.0500M、+0.2145M、+0.3672M，对应连续复利 OIS 零息利率分别为 2.8%、3.2%、3.4%。该互换当前的估值最接近：",
+      "options": [
+        "+0.5317 M USD",
+        "+0.5117 M USD",
+        "-0.5117 M USD",
+        "0.0000 M USD"
+      ],
+      "answer": [1],
+      "hint": "计算 (-0.05)e^{-0.028×0.25} + 0.2145 e^{-0.032×0.75} + 0.3672 e^{-0.034×1.25}。注意折现后绝对值会比简单相加 +0.5317 略小一点。",
+      "explanation": "【苏格拉底解析】\nHull Example 7.1（Slide 21）：\n- 0.25y PV = -0.0500 × e^{-0.028×0.25} = -0.0497\n- 0.75y PV = +0.2145 × e^{-0.032×0.75} = +0.2094\n- 1.25y PV = +0.3672 × e^{-0.034×1.25} = +0.3519\n总现值 = -0.0497 + 0.2094 + 0.3519 = +0.5117 M USD。\n\n【再想一步】这笔估值 +0.5117M 对互换的另一方（收固定 3%、付 LIBOR 的交易对手）而言价值是多少？（答案：-0.5117M，零和合约）",
+      "difficulty": "medium",
+      "tags": ["Example 7.1", "IRS计算"],
+      "source": "notes/05-swaps.md §3"
+    },
+    {
+      "id": "ch05-007",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "通过 2 年期平价利率互换（固定利率 = 2Y Swap Rate = 5%，每半年交换一次）剥离 18–24 个月远期 LIBOR 利率 F 时（Example 7.2），已知前 3 期交换的现值分别为 -0.4906、0、+0.2333，24 个月连续复利 OIS 利率为 4.75%，名义本金 100。求解 F 的核心方程依据是什么？",
+      "options": [
+        "第 4 期现值必须等于 0",
+        "第 4 期现值必须等于 +0.2573，使得新签发 2 年期平价互换的四期现值总和恰好为 0",
+        "前 3 期与第 4 期现值之和必须等于 100",
+        "远期利率 F 必须恒等于 24 个月 OIS 利率 4.75%"
+      ],
+      "answer": [1],
+      "hint": "刚按市场 Swap Rate（5%）签发的标准互换，期初理论价值必须等于多少？",
+      "explanation": "【苏格拉底解析】\nHull Example 7.2（Slides 22–23）：\n新签发平价互换总价值为 0。前 3 期现值之和为 -0.4906 + 0 + 0.2333 = -0.2573，因此第 4 期现值必须为 +0.2573 来使总现值归零：0.5 × (F - 0.05) × 100 × e^{-0.0475×2.0} = 0.2573，解得 F = 5.566%。\n\n【再想一步】即使在初始总价值为 0 的互换中，每一段单独的远期交割（FRA）现值也都一定是 0 吗？（答案：不是！通常是部分为正、部分为负，总和抵消为 0，见 Slide 34）",
+      "difficulty": "medium",
+      "tags": ["Bootstrapping LIBOR", "Example 7.2"],
+      "source": "notes/05-swaps.md §3"
+    },
+    {
+      "id": "ch05-008",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "比较“普通利率互换（IRS）”与“固定对固定货币互换（Fixed-for-Fixed Currency Swap）”，两者在名义本金（Principal）处理上的本质区别是：",
+      "options": [
+        "两者均不在期初和期末交换本金",
+        "两者均必须在期初和期末全额交换本金",
+        "利率互换不交换本金（同币种相抵）；而货币互换通常在期初和期末都要交换两种货币的本金",
+        "利率互换只期末交换本金，货币互换只期初交换本金"
+      ],
+      "answer": [2],
+      "hint": "核对 Hull Ch. 7 Slide 25“Exchange of Principal”的两句话，并想一想 BP（Table 7.5）在 2016 和 2021 年分别交割了什么现金流。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 7 Slide 25：\n- 在同一货币计价的利率互换中，双方本金相同、方向相反，交换毫无意义，因此不交换本金；\n- 在货币互换中，由于涉及两种不同货币（如 USD 15M vs GBP 10M），期初按约定汇率换入本金、期间互换各自币种利息、期末再按原约定本金金额换回（如 Table 7.5 中期末流出现金为 -15.45M USD 与 +10.40M GBP）。\n\n【再想一步】正是因为货币互换在期末要按期初锁定的金额反向换回巨额本金，货币互换的风险敞口特征与利率互换相比有什么明显差异？（提示：货币互换在临近到期时仍保留巨大的本金汇率风险敞口！）",
+      "difficulty": "easy",
+      "tags": ["货币互换", "本金交换"],
+      "source": "notes/05-swaps.md §4.1"
+    },
+    {
+      "id": "ch05-009",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "在评估一个“收固定 3% 日元（本金 1,200M JPY）、付固定 4% 美元（本金 10M USD）”的货币互换时（Examples 7.3 & 7.4），已知当前即期汇率 S₀ = 110 JPY/USD，按美元利率 2.5% 折现的美元债券现值为 10.4191 M USD，按日元利率 1.5% 折现的日元债券现值为 1,252.01 M JPY。利用“两只债券之差”法，该货币互换对己方的美元价值为：",
+      "options": [
+        "+0.9629 M USD",
+        "-0.9629 M USD",
+        "+1.2520 M USD",
+        "+2.0000 M USD"
+      ],
+      "answer": [0],
+      "hint": "己方“收日元债、付美元债”，所以价值 = (日元债现值换算为美元) - 美元债现值。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 7 Slide 32：\nValue = B_JPY / S₀ - B_USD = 1,252.01 / 110 - 10.4191 = 11.3819 - 10.4191 = +0.9629 M USD。\n（且与 Slide 31“远期汇率折现法”逐期转换求和得到的 +0.9629 M USD 完全一致！）\n\n【再想一步】为什么远期汇率折现法与两只债券价值之差法一定会给出完全相等的结果？（提示：因为远期汇率 F_t 本身就是通过两币种无风险利率平价推导出来的！）",
+      "difficulty": "medium",
+      "tags": ["货币互换估值", "Example 7.4"],
+      "source": "notes/05-swaps.md §4.2"
+    },
+    {
+      "id": "ch05-010",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "如何把一份“固定对浮动货币互换（Fixed-for-Floating Currency Swap，例如收固定日元、付浮动美元 LIBOR）”拆解为标准基础互换的组合？",
+      "options": [
+        "等价于一份固定对固定货币互换，加上一份固定对浮动利率互换",
+        "等价于两份独立的股票互换",
+        "无法拆解，必须使用期权模型估值",
+        "等价于一份普通利率互换加上一份信用违约互换"
+      ],
+      "answer": [0],
+      "hint": "中间插入一个“收固定美元、付固定美元”的虚拟中间腿试试！",
+      "explanation": "【苏格拉底解析】\nHull Ch. 7 Slide 33 原文：\n- Fixed-for-floating currency swap = (Fixed-for-fixed currency swap) + (Fixed-for-floating interest rate swap)；\n- Floating-for-floating currency swap = (Fixed-for-fixed currency swap) + 两个相反方向的利率互换。\n\n【再想一步】如果一个跨货币互换把两个货币的基准都设为浮动利率（如美元 SOFR vs 欧元 EURIBOR），通常称为什么？（答案：Floating-for-floating currency swap / Cross-currency basis swap）",
+      "difficulty": "medium",
+      "tags": ["货币互换分解", "Ch.7"],
+      "source": "notes/05-swaps.md §4.2"
+    },
+    {
+      "id": "ch05-011",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "关于信用违约互换（CDS，Slide 36）的基础机制，如果某保护买方以 150bp（1.50%）的 CDS Spread 购买了名义本金 USD 100M 的 5 年期保护，在参考实体发生违约时，通常会发生什么？",
+      "options": [
+        "保护买方继续每年支付 150bp 直到 5 年结束，且没有任何赔付",
+        "保护买方停止支付 CDS 保费，保护卖方按面值（总计 USD 100M 面值）买入参考实体发行的违约债券（或支付面值与回收价的差额）",
+        "保护卖方只需退还此前收到的 150bp 保费即可免责",
+        "CDS 仅在利率飙升时赔付，与实体违约无关"
+      ],
+      "answer": [1],
+      "hint": "回想 Slide 36“Credit Default Swaps: A Quick First Look”第三条对违约发生后实物交割的描述。",
+      "explanation": "【苏格拉底解析】\nHull Ch. 7 Slide 36：\n如果参考实体（国家或公司）违约，保护买方停止支付保费（spread payments stop），保护卖方按面值买入参考实体发行的债券（买入总面值等于名义本金 USD 100M；现代实务中也常采用等价的现金拍卖差额结算）。\n\n【再想一步】如果一个债券投资者既持有某公司面值 1 亿的债券，又买入了名义本金 1 亿的该公司 CDS，他的风险敞口近似变成了什么？（答案：剥离了信用风险，近似等于持有无风险资产，同时需留意 CDS 卖方本身的对手方风险！）",
+      "difficulty": "easy",
+      "tags": ["CDS", "信用衍生品"],
+      "source": "notes/05-swaps.md §5"
+    },
+    {
+      "id": "ch05-012",
+      "chapter": "ch05",
+      "type": "multi",
+      "question": "【不定项辨析】下列关于“各类其他互换（Other Types of Swaps）”特征的匹配，正确的有：",
+      "options": [
+        "Amortizing swap：名义本金按事先约定的时间表逐渐递减（对应逐步摊还的贷款）",
+        "Constant Maturity Swap (CMS)：浮动端不是挂钩 3m/6m 短期 LIBOR，而是挂钩某固定期限（如 10 年期）的互换利率",
+        "Accrual swap：只有当参考利率落在预先约定的区间内时，才计提当期利息",
+        "Variance swap：将一段时期的已实现方差（Realized Variance）与事前约定的固定方差行权价交换"
+      ],
+      "answer": [0, 1, 2, 3],
+      "hint": "逐条核对 Hull Ch. 7 Slides 37–38 列出的特殊互换名词含义！",
+      "explanation": "【苏格拉底解析】\n四项均正确：\n- Amortizing / Step-up swap：名义本金递减或递增；\n- Compounding swap：利息滚存至期末一次支付；\n- CMS：挂钩恒定期限互换利率；\n- Accrual swap：参考利率落入区间才计息；\n- Variance swap：交换已实现方差与固定方差（直接纯粹做多/做空波动率方差）。\n\n【再想一步】哪一种互换是把两种不同货币的浮动利率挂钩、却全部用其中一种单一货币来结算？（答案：Diff swap / Differential swap）",
+      "difficulty": "medium",
+      "tags": ["奇异互换", "CMS", "Variance Swap"],
+      "source": "notes/05-swaps.md §5"
+    },
+    {
+      "id": "ch05-013",
+      "chapter": "ch05",
+      "type": "tf",
+      "question": "判断：当一家公司与某交易对手方进行双边清算（Bilateral Clearing）且签署了净额结算（Netting）协议时，只要两笔衍生品中一笔浮盈 +1,000 万、另一笔浮亏 -800 万，对方只需缴纳大于 200 万的抵押品就不会产生正信用风险敞口。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": [0],
+      "hint": "核对 Hull Ch. 7 Slide 35“Credit Risk”：双边交易首先怎样处理，然后什么情况下才会产生敞口？",
+      "explanation": "【苏格拉底解析】\n正确！Hull Ch. 7 Slide 35 原文：“When derivatives transactions with a counterparty are cleared bilaterally, they are netted. There is exposure if the net value of outstanding transactions is greater than the collateral posted.” 本例净价值为 +1,000 - 800 = +200 万，若对方已缴抵押品超过 200 万，当前净信用敞口为 0。\n\n【再想一步】尽管当前净敞口为 0，在对手方真正违约与我方完成平仓之间的几天时间里，会不会因为市价继续波动而产生新敞口？（提示：这正是第 9 章需要额外收取 Initial Margin 的原因！）",
+      "difficulty": "easy",
+      "tags": ["双边信用风险", "Netting", "抵押品"],
+      "source": "notes/05-swaps.md §5"
+    },
+    {
+      "id": "ch05-014",
+      "chapter": "ch05",
+      "type": "single",
+      "question": "在 Table 7.3（Swap Market Maker 报价表）中，5 年期利率互换的 Bid 为 3.26%、Offer 为 3.30%。这意味着如果一家企业想通过该做市商“支付固定利率、收取 LIBOR”，它需要支付的固定利率是多少？",
+      "options": [
+        "3.26%",
+        "3.28%",
+        "3.30%",
+        "0.04%"
+      ],
+      "answer": [2],
+      "hint": "对做市商而言，“Bid”是做市商愿意付的固定利率（买固定端/收浮动），“Offer”是做市商愿意收的固定利率（卖固定端/付浮动）。客户付固定，意味着做市商收固定！",
+      "explanation": "【苏格拉底解析】\n- 客户付固定 = 做市商收固定 = 做市商的 **Offer** 报价 **3.30%**；\n- 若客户收固定 = 做市商付固定 = 做市商的 **Bid** 报价 3.26%；\n- 两者均值 3.280% 称为 Swap Rate（互换中间利率）。\n\n【再想一步】为什么在 2 年到 10 年的报价表（Slide 12）中，Offer 利率随期限从 2.58% 一路单调递增到 3.52%？",
+      "difficulty": "medium",
+      "tags": ["Swap Market Maker", "Bid/Offer"],
+      "source": "notes/05-swaps.md §1"
+    }
+  ]
+}
